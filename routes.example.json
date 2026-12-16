@@ -1,0 +1,24 @@
+{
+  "routes": {
+    "jfk": {
+      "name": "JFK",
+      "buffer_min": 15,
+      "legs": [
+        {"walk": 6},
+        {"ride": ["A"], "from": "Jay St-MetroTech", "to": "Howard Beach-JFK Airport"},
+        {"fixed": 20, "label": "AirTrain"}
+      ]
+    },
+    "midtown": {
+      "name": "Midtown",
+      "buffer_min": 5,
+      "legs": [
+        {"walk": 4},
+        {"ride": ["L"], "from": "Bedford Av", "to": "14 St-Union Sq"},
+        {"walk": 4, "label": "transfer"},
+        {"ride": ["4", "5"], "from": "14 St-Union Sq", "to": "Grand Central-42 St"},
+        {"walk": 3}
+      ]
+    }
+  }
+}

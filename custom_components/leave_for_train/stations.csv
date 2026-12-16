@@ -1,0 +1,497 @@
+stop_id,name,borough,routes,line,north,south
+L06,1 Av,M,L,Canarsie,West Side,Brooklyn
+119,103 St,M,1,Broadway - 7Av,Uptown,Downtown
+624,103 St,M,6,Lexington Av,The Bronx,Downtown
+A18,103 St,M,C B,8th Av - Fulton St,Uptown,Downtown
+706,103 St-Corona Plaza,Q,7,Flushing,Outbound,Manhattan
+A63,104 St,Q,A,Liberty Av,Manhattan,Ozone Park
+J14,104 St,Q,J Z,Jamaica,Jamaica,Manhattan
+623,110 St,M,6,Lexington Av,The Bronx,Downtown
+227,110 St-Malcolm X Plaza,M,2 3,Lenox - White Plains Rd,Uptown,Downtown
+705,111 St,Q,7,Flushing,Outbound,Manhattan
+A64,111 St,Q,A,Liberty Av,Manhattan,Ozone Park
+J13,111 St,Q,J,Jamaica,Jamaica,Manhattan
+226,116 St,M,2 3,Lenox - White Plains Rd,Uptown,Downtown
+622,116 St,M,6,Lexington Av,The Bronx,Downtown
+A16,116 St,M,C B,8th Av - Fulton St,Uptown,Downtown
+117,116 St-Columbia University,M,1,Broadway - 7Av,Uptown,Downtown
+J12,121 St,Q,J Z,Jamaica,Jamaica,Manhattan
+116,125 St,M,1,Broadway - 7Av,Uptown,Downtown
+225,125 St,M,2 3,Lenox - White Plains Rd,Uptown,Downtown
+621,125 St,M,4 5 6,Lexington Av,The Bronx,Downtown
+A15,125 St,M,A C B D,8th Av - Fulton St,Uptown,Downtown
+224,135 St,M,2 3,Lenox - White Plains Rd,Uptown,Downtown
+A14,135 St,M,C B,8th Av - Fulton St,Uptown,Downtown
+115,137 St-City College,M,1,Broadway - 7Av,Uptown,Downtown
+416,138 St-Grand Concourse,Bx,4 5,Jerome Av,Northbound,Manhattan
+132,14 St,M,1 2 3,Broadway - 7Av,Uptown,Downtown
+A31,14 St,M,A C E,8th Av - Fulton St,Uptown,Downtown
+D19,14 St,M,F M,6th Av - Culver,Uptown,Downtown
+635,14 St-Union Sq,M,4 5 6,Lexington Av,Uptown,Downtown
+L03,14 St-Union Sq,M,L,Canarsie,West Side,Brooklyn
+R20,14 St-Union Sq,M,N Q R W,Broadway - Brighton,Uptown,Downtown
+114,145 St,M,1,Broadway - 7Av,Uptown,Downtown
+302,145 St,M,3,Lenox - White Plains Rd,Harlem,Downtown
+A12,145 St,M,A C,8th Av - Fulton St,Uptown,Downtown
+D13,145 St,M,B D,Concourse,Uptown,Downtown
+222,149 St-Hostos,Bx,2 5,Lenox - White Plains Rd,Northbound,Manhattan
+415,149 St-Hostos,Bx,4,Jerome Av,Northbound,Manhattan
+F25,15 St-Prospect Park,Bk,F G,6th Av - Culver,Northbound,Southbound
+A11,155 St,M,C,8th Av - Fulton St,Uptown,Downtown
+D12,155 St,M,B D,Concourse,The Bronx,Downtown
+113,157 St,M,1,Broadway - 7Av,Uptown,Downtown
+414,161 St-Yankee Stadium,Bx,4,Jerome Av,Northbound,Manhattan
+D11,161 St-Yankee Stadium,Bx,B D,Concourse,Northbound,Manhattan
+A10,163 St-Amsterdam Av,M,C,8th Av - Fulton St,Uptown,Downtown
+413,167 St,Bx,4,Jerome Av,Northbound,Manhattan
+D10,167 St,Bx,B D,Concourse,Northbound,Manhattan
+A09,168 St,M,A C,8th Av - Fulton St,Uptown,Downtown
+112,168 St-Washington Hts,M,1,Broadway - 7Av,Uptown,Downtown
+F02,169 St,Q,F,Queens Blvd,Jamaica,Manhattan
+412,170 St,Bx,4,Jerome Av,Northbound,Manhattan
+D09,170 St,Bx,B D,Concourse,Northbound,Manhattan
+215,174 St,Bx,2 5,Lenox - White Plains Rd,Northbound,Manhattan
+D08,174-175 Sts,Bx,B D,Concourse,Northbound,Manhattan
+A07,175 St,M,A,8th Av - Fulton St,Uptown,Downtown
+410,176 St,Bx,4,Jerome Av,Northbound,Manhattan
+B19,18 Av,Bk,D,West End,Manhattan,Southbound
+F30,18 Av,Bk,F,6th Av - Culver,Manhattan,Southbound
+N05,18 Av,Bk,N,Sea Beach,Manhattan,Coney Island
+131,18 St,M,1,Broadway - 7Av,Uptown,Downtown
+111,181 St,M,1,Broadway - 7Av,The Bronx,Downtown
+A06,181 St,M,A,8th Av - Fulton St,Uptown,Downtown
+D06,182-183 Sts,Bx,B D,Concourse,Northbound,Manhattan
+408,183 St,Bx,4,Jerome Av,Northbound,Manhattan
+A05,190 St,M,A,8th Av - Fulton St,Uptown,Downtown
+110,191 St,M,1,Broadway - 7Av,The Bronx,Downtown
+F14,2 Av,M,F,6th Av - Culver,Uptown,Downtown
+B20,20 Av,Bk,D,West End,Manhattan,Southbound
+N06,20 Av,Bk,N,Sea Beach,Manhattan,Coney Island
+108,207 St,M,1,Broadway - 7Av,The Bronx,Downtown
+G24,21 St,Q,G,Crosstown,Court Square,Brooklyn
+B04,21 St-Queensbridge,Q,M,63rd St,Outbound,Manhattan
+107,215 St,M,1,Broadway - 7Av,The Bronx,Downtown
+207,219 St,Bx,2 5,Lenox - White Plains Rd,Northbound,Manhattan
+206,225 St,Bx,2 5,Lenox - White Plains Rd,Northbound,Manhattan
+130,23 St,M,1,Broadway - 7Av,Uptown,Downtown
+A30,23 St,M,C E,8th Av - Fulton St,Uptown,Downtown
+D18,23 St,M,F M,6th Av - Culver,Uptown,Downtown
+R19,23 St,M,R W,Broadway - Brighton,Uptown,Downtown
+634,23 St-Baruch College,M,6,Lexington Av,Uptown,Downtown
+104,231 St,Bx,1,Broadway - 7Av,Van Cortlandt,Manhattan
+205,233 St,Bx,2 5,Lenox - White Plains Rd,Northbound,Manhattan
+103,238 St,Bx,1,Broadway - 7Av,Van Cortlandt,Manhattan
+B22,25 Av,Bk,D,West End,Manhattan,Coney Island
+R35,25 St,Bk,R,4th Av,Manhattan,Southbound
+129,28 St,M,1,Broadway - 7Av,Uptown,Downtown
+633,28 St,M,6,Lexington Av,Uptown,Downtown
+R18,28 St,M,R W,Broadway - Brighton,Uptown,Downtown
+L05,3 Av,M,L,Canarsie,West Side,Brooklyn
+619,3 Av-138 St,Bx,6,Pelham,Northbound,Manhattan
+221,3 Av-149 St,Bx,2 5,Lenox - White Plains Rd,Northbound,Manhattan
+R04,30 Av,Q,N W,Astoria,Astoria,Manhattan
+632,33 St,M,6,Lexington Av,Uptown,Downtown
+716,33 St-Rawson St,Q,7,Flushing,Outbound,Manhattan
+D17,34 St-Herald Sq,M,B D F M,6th Av - Culver,Uptown,Downtown
+R17,34 St-Herald Sq,M,N Q R W,Broadway - Brighton,Uptown,Downtown
+726,34 St-Hudson Yards,M,7,Flushing,Last Stop,Queens
+128,34 St-Penn Station,M,1 2 3,Broadway - 7Av,Uptown,Downtown
+A28,34 St-Penn Station,M,A C E,8th Av - Fulton St,Uptown,Downtown
+R06,36 Av,Q,N W,Astoria,Astoria,Manhattan
+G20,36 St,Q,M R,Queens Blvd,Outbound,Manhattan
+R36,36 St,Bk,D N R,4th Av,Manhattan,Southbound
+R08,39 Av-Dutch Kills,Q,N W,Astoria,Astoria,Manhattan
+F23,4 Av-9 St,Bk,F G,6th Av - Culver,Northbound,Southbound
+R33,4 Av-9 St,Bk,R,4th Av,Manhattan,Southbound
+715,40 St-Lowery St,Q,7,Flushing,Outbound,Manhattan
+D16,42 St-Bryant Pk,M,B D F M,6th Av - Culver,Uptown,Downtown
+A27,42 St-Port Authority Bus Terminal,M,A C E,8th Av - Fulton St,Uptown,Downtown
+R39,45 St,Bk,R,4th Av,Manhattan,Southbound
+G18,46 St,Q,M R,Queens Blvd,Outbound,Manhattan
+714,46 St-Bliss St,Q,7,Flushing,Outbound,Manhattan
+D15,47-50 Sts-Rockefeller Ctr,M,B D F M,6th Av - Culver,Uptown,Downtown
+R15,49 St,M,N R W,Broadway - Brighton,Uptown,Downtown
+724,5 Av,M,7,Flushing,Queens,Hudson Yards
+F12,5 Av/53 St,M,E F,Queens Blvd,Queens,Downtown
+R13,5 Av/59 St,M,N R W,Astoria,Queens,Downtown
+126,50 St,M,1,Broadway - 7Av,Uptown,Downtown
+A25,50 St,M,C E,8th Av - Fulton St,Uptown,Downtown
+B14,50 St,Bk,D,West End,Manhattan,Southbound
+630,51 St,M,6,Lexington Av,Uptown,Downtown
+713,52 St,Q,7,Flushing,Outbound,Manhattan
+R40,53 St,Bk,R,4th Av,Manhattan,Southbound
+B15,55 St,Bk,D,West End,Manhattan,Southbound
+B10,57 St,M,M,6th Av - Culver,Uptown,Downtown
+R14,57 St-7 Av,M,N Q R W,Broadway - Brighton,Uptown,Downtown
+629,59 St,M,4 5 6,Lexington Av,Uptown,Downtown
+R41,59 St,Bk,N R,4th Av,Manhattan,Southbound
+125,59 St-Columbus Circle,M,1,Broadway - 7Av,Uptown,Downtown
+A24,59 St-Columbus Circle,M,A C B D,8th Av - Fulton St,Uptown,Downtown
+L02,6 Av,M,L,Canarsie,West Side,Brooklyn
+712,61 St-Woodside,Q,7,Flushing,Outbound,Manhattan
+B16,62 St,Bk,D,West End,Manhattan,Southbound
+G10,63 Dr-Rego Park,Q,M R,Queens Blvd,Outbound,Manhattan
+G15,65 St,Q,M R,Queens Blvd,Outbound,Manhattan
+124,66 St-Lincoln Center,M,1,Broadway - 7Av,Uptown,Downtown
+G09,67 Av,Q,M R,Queens Blvd,Outbound,Manhattan
+628,68 St-Hunter College,M,6,Lexington Av,Uptown,Downtown
+711,69 St,Q,7,Flushing,Outbound,Manhattan
+D14,7 Av,M,E B D,Queens Blvd,Outbound,Downtown
+D25,7 Av,Bk,B Q,Broadway - Brighton,Manhattan,Southbound
+F24,7 Av,Bk,F G,6th Av - Culver,Northbound,Southbound
+B17,71 St,Bk,D,West End,Manhattan,Southbound
+123,72 St,M,1 2 3,Broadway - 7Av,Uptown,Downtown
+A22,72 St,M,C B,8th Av - Fulton St,Uptown,Downtown
+Q03,72 St,M,Q,Second Av,Uptown,Downtown
+710,74 St-Broadway,Q,7,Flushing,Outbound,Manhattan
+F07,75 Av,Q,E F,Queens Blvd,Jamaica,Manhattan
+J17,75 St-Elderts Ln,Q,J Z,Jamaica,Jamaica,Manhattan
+627,77 St,M,6,Lexington Av,Uptown,Downtown
+R43,77 St,Bk,R,4th Av,Manhattan,Bay Ridge
+122,79 St,M,1,Broadway - 7Av,Uptown,Downtown
+B18,79 St,Bk,D,West End,Manhattan,Southbound
+L01,8 Av,M,L,Canarsie,Last Stop,Brooklyn
+N02,8 Av,Bk,N,Sea Beach,Manhattan,Coney Island
+R21,8 St-NYU,M,R W,Broadway - Brighton,Uptown,Downtown
+A59,80 St,Q,A,Liberty Av,Manhattan,Outbound
+A21,81 St-Museum of Natural History,M,C B,8th Av - Fulton St,Uptown,Downtown
+709,82 St-Jackson Hts,Q,7,Flushing,Outbound,Manhattan
+J16,85 St-Forest Pkwy,Q,J,Jamaica,Jamaica,Manhattan
+121,86 St,M,1,Broadway - 7Av,Uptown,Downtown
+626,86 St,M,4 5 6,Lexington Av,Uptown,Downtown
+A20,86 St,M,C B,8th Av - Fulton St,Uptown,Downtown
+N10,86 St,Bk,N,Sea Beach,Manhattan,Coney Island
+Q04,86 St,M,Q,Second Av,Uptown,Downtown
+R44,86 St,Bk,R,4th Av,Manhattan,Bay Ridge
+A60,88 St,Q,A,Liberty Av,Manhattan,Outbound
+B12,9 Av,Bk,D,West End,Manhattan,Southbound
+708,90 St-Elmhurst Av,Q,7,Flushing,Outbound,Manhattan
+120,96 St,M,1 2 3,Broadway - 7Av,Uptown,Downtown
+625,96 St,M,6,Lexington Av,The Bronx,Downtown
+A19,96 St,M,C B,8th Av - Fulton St,Uptown,Downtown
+Q05,96 St,M,Q,Second Av,Last Stop,Downtown
+J24,Alabama Av,Bk,J Z,Jamaica,Outbound,Manhattan
+210,Allerton Av,Bx,2 5,Lenox - White Plains Rd,Northbound,Manhattan
+S17,Annadale,SI,SIR,Staten Island,Ferry,South Shore
+H01,Aqueduct Racetrack,Q,A,Rockaway,Manhattan,Rockaways
+H02,Aqueduct-N Conduit Av,Q,A,Rockaway,Manhattan,Rockaways
+S11,Arthur Kill,SI,SIR,Staten Island,Ferry,Tottenville
+636,Astor Pl,M,6,Lexington Av,Uptown,Downtown
+R03,Astoria Blvd,Q,N W,Astoria,Astoria,Manhattan
+R01,Astoria-Ditmars Blvd,Q,N W,Astoria,Last Stop,Manhattan
+L24,Atlantic Av,Bk,L,Canarsie,Manhattan,Canarsie
+235,Atlantic Av-Barclays Ctr,Bk,2 3 4 5,Eastern Pky,Manhattan,Outbound
+D24,Atlantic Av-Barclays Ctr,Bk,B Q,Broadway - Brighton,Manhattan,Southbound
+R31,Atlantic Av-Barclays Ctr,Bk,D N R,4th Av,Manhattan,Southbound
+D32,Avenue H,Bk,Q,Broadway - Brighton,Manhattan,Southbound
+F31,Avenue I,Bk,F,6th Av - Culver,Manhattan,Southbound
+D33,Avenue J,Bk,Q,Broadway - Brighton,Manhattan,Southbound
+D34,Avenue M,Bk,Q,Broadway - Brighton,Manhattan,Southbound
+F33,Avenue N,Bk,F,6th Av - Culver,Manhattan,Southbound
+F34,Avenue P,Bk,F,6th Av - Culver,Manhattan,Southbound
+D37,Avenue U,Bk,Q,Broadway - Brighton,Manhattan,Southbound
+F36,Avenue U,Bk,F,6th Av - Culver,Manhattan,Coney Island
+N09,Avenue U,Bk,N,Sea Beach,Manhattan,Coney Island
+F38,Avenue X,Bk,F,6th Av - Culver,Manhattan,Coney Island
+B23,Bay 50 St,Bk,D,West End,Manhattan,Coney Island
+B21,Bay Pkwy,Bk,D,West End,Manhattan,Southbound
+F32,Bay Pkwy,Bk,F,6th Av - Culver,Manhattan,Southbound
+N07,Bay Pkwy,Bk,N,Sea Beach,Manhattan,Coney Island
+R42,Bay Ridge Av,Bk,R,4th Av,Manhattan,Bay Ridge
+R45,Bay Ridge-95 St,Bk,R,4th Av,Manhattan,Last Stop
+S20,Bay Terrace,SI,SIR,Staten Island,Ferry,South Shore
+502,Baychester Av,Bx,5,Dyre Av,Eastchester,Manhattan
+H14,Beach 105 St,Q,A S,Rockaway,Inbound,Rockaway Park
+H10,Beach 25 St,Q,A,Rockaway,Manhattan,Far Rockaway
+H09,Beach 36 St,Q,A,Rockaway,Manhattan,Far Rockaway
+H08,Beach 44 St,Q,A,Rockaway,Manhattan,Far Rockaway
+H07,Beach 60 St,Q,A,Rockaway,Manhattan,Far Rockaway
+H06,Beach 67 St,Q,A,Rockaway,Manhattan,Far Rockaway
+H12,Beach 90 St,Q,A S,Rockaway,Inbound,Rockaway Park
+H13,Beach 98 St,Q,A S,Rockaway,Inbound,Rockaway Park
+L08,Bedford Av,Bk,L,Canarsie,Manhattan,Outbound
+D03,Bedford Park Blvd,Bx,B D,Concourse,Northbound,Manhattan
+405,Bedford Park Blvd-Lehman College,Bx,4,Jerome Av,Northbound,Manhattan
+G33,Bedford-Nostrand Avs,Bk,G,Crosstown,Queens,Southbound
+236,Bergen St,Bk,2 3,Eastern Pky,Manhattan,Outbound
+F20,Bergen St,Bk,F G,6th Av - Culver,Northbound,Southbound
+D29,Beverley Rd,Bk,Q,Broadway - Brighton,Manhattan,Southbound
+245,Beverly Rd,Bk,2 5,Nostrand,Manhattan,Flatbush
+637,Bleecker St,M,6,Lexington Av,Uptown,Downtown
+232,Borough Hall,Bk,2 3,Clark St,Manhattan,Outbound
+423,Borough Hall,Bk,4 5,Eastern Pky,Manhattan,Outbound
+S04,Botanic Garden,Bk,S,Franklin Shuttle,Franklin Av,Prospect Park
+M19,Bowery,M,J Z,Jamaica,Brooklyn,Downtown
+420,Bowling Green,M,4 5,Lexington Av,Uptown,Downtown
+F05,Briarwood,Q,E F,Queens Blvd,Jamaica,Manhattan
+D40,Brighton Beach,Bk,B Q,Broadway - Brighton,Manhattan,Southbound
+H04,Broad Channel,Q,A S,Rockaway,Inbound,Rockaways
+M23,Broad St,M,J Z,Jamaica,Brooklyn,Last Stop
+G30,Broadway,Bk,G,Crosstown,Queens,Southbound
+R05,Broadway,Q,N W,Astoria,Astoria,Manhattan
+A51,Broadway Junction,Bk,A C,8th Av - Fulton St,Manhattan,Outbound
+J27,Broadway Junction,Bk,J Z,Jamaica,Outbound,Manhattan
+L22,Broadway Junction,Bk,L,Canarsie,Manhattan,Outbound
+D21,Broadway-Lafayette St,M,B D F M,6th Av - Culver,Uptown,Downtown
+212,Bronx Park East,Bx,2 5,Lenox - White Plains Rd,Northbound,Manhattan
+618,Brook Av,Bx,6,Pelham,Northbound,Manhattan
+640,Brooklyn Bridge-City Hall,M,4 5 6,Lexington Av,Uptown,Downtown
+602,Buhre Av,Bx,6,Pelham,Pelham Bay,Manhattan
+209,Burke Av,Bx,2 5,Lenox - White Plains Rd,Northbound,Manhattan
+409,Burnside Av,Bx,4,Jerome Av,Northbound,Manhattan
+L21,Bushwick Av-Aberdeen St,Bk,L,Canarsie,Manhattan,Outbound
+135,Canal St,M,1,Broadway - 7Av,Uptown,Downtown
+639,Canal St,M,6,Lexington Av,Uptown,Downtown
+A34,Canal St,M,A C E,8th Av - Fulton St,Uptown,Downtown
+M20,Canal St,M,J Z,Jamaica,Brooklyn,Downtown
+Q01,Canal St,M,N Q,Manhattan Bridge,Uptown,Downtown
+R23,Canal St,M,R W,Broadway,Uptown,Downtown
+L29,Canarsie-Rockaway Pkwy,Bk,L,Canarsie,Manhattan,Last Stop
+F21,Carroll St,Bk,F G,6th Av - Culver,Northbound,Southbound
+607,Castle Hill Av,Bx,6,Pelham,Pelham Bay,Manhattan
+118,Cathedral Pkwy (110 St),M,1,Broadway - 7Av,Uptown,Downtown
+A17,Cathedral Pkwy (110 St),M,C B,8th Av - Fulton St,Uptown,Downtown
+M10,Central Av,Bk,M,Myrtle Av,Inbound,Middle Village
+137,Chambers St,M,1 2 3,Broadway - 7Av,Uptown,Downtown
+A36,Chambers St,M,A C,8th Av - Fulton St,Uptown,Brooklyn
+M21,Chambers St,M,J Z,Jamaica,Brooklyn,Downtown
+J28,Chauncey St,Bk,J Z,Jamaica,Outbound,Manhattan
+133,Christopher St-Stonewall,M,1,Broadway - 7Av,Uptown,Downtown
+244,Church Av,Bk,2 5,Nostrand,Manhattan,Flatbush
+D28,Church Av,Bk,B Q,Broadway - Brighton,Manhattan,Southbound
+F27,Church Av,Bk,F G,6th Av - Culver,Northbound,Southbound
+R24,City Hall,M,R W,Broadway,Uptown,Downtown
+231,Clark St,Bk,2 3,Clark St,Manhattan,Outbound
+G34,Classon Av,Bk,G,Crosstown,Queens,Southbound
+J22,Cleveland St,Bk,J,Jamaica,Outbound,Manhattan
+S28,Clifton,SI,SIR,Staten Island,Ferry,South Shore
+A44,Clinton-Washington Avs,Bk,C,8th Av - Fulton St,Manhattan,Outbound
+G35,Clinton-Washington Avs,Bk,G,Crosstown,Queens,Southbound
+D43,Coney Island-Stillwell Av,Bk,D F N Q,Sea Beach / West End / Culver / Brighton,Manhattan,Last Stop
+D30,Cortelyou Rd,Bk,Q,Broadway - Brighton,Manhattan,Southbound
+R25,Cortlandt St,M,R W,Broadway,Uptown,Downtown
+719,Court Sq,Q,7,Flushing,Outbound,Manhattan
+G22,Court Sq,Q,G,Crosstown,Last Stop,Brooklyn
+F09,Court Sq-23 St,Q,E F,Queens Blvd,Outbound,Manhattan
+R28,Court St,Bk,R,Broadway,Manhattan,Southbound
+J20,Crescent St,Bk,J Z,Jamaica,Outbound,Manhattan
+250,Crown Hts-Utica Av,Bk,3 4,Eastern Pky,Manhattan,Outbound
+617,Cypress Av,Bx,6,Pelham,Northbound,Manhattan
+J19,Cypress Hills,Bk,J,Jamaica,Queens,Manhattan
+L16,DeKalb Av,Bk,L,Canarsie,Manhattan,Outbound
+R30,DeKalb Av,Bk,B Q R,Broadway - Brighton,Manhattan,Southbound
+F15,Delancey St-Essex St,M,F,6th Av - Culver,Uptown,Brooklyn
+M18,Delancey St-Essex St,M,M J Z,Jamaica,Brooklyn,Inbound
+F29,Ditmas Av,Bk,F,6th Av - Culver,Manhattan,Southbound
+S25,Dongan Hills,SI,SIR,Staten Island,Ferry,South Shore
+109,Dyckman St,M,1,Broadway - 7Av,The Bronx,Downtown
+A03,Dyckman St,M,A,8th Av - Fulton St,Uptown,Downtown
+616,E 143 St-St Mary's St,Bx,6,Pelham,Northbound,Manhattan
+615,E 149 St,Bx,6,Pelham,Northbound,Manhattan
+213,E 180 St,Bx,2 5,Lenox - White Plains Rd,Northbound,Manhattan
+L28,East 105 St,Bk,L,Canarsie,Manhattan,Canarsie
+F16,East Broadway,M,F,6th Av - Culver,Uptown,Brooklyn
+501,Eastchester-Dyre Av,Bx,5,Dyre Av,Last Stop,Manhattan
+238,Eastern Pkwy-Brooklyn Museum,Bk,2 3,Eastern Pky,Manhattan,Outbound
+611,Elder Av,Bx,6,Pelham,Northbound,Manhattan
+G13,Elmhurst Av,Q,M R,Queens Blvd,Outbound,Manhattan
+S18,Eltingville,SI,SIR,Staten Island,Ferry,South Shore
+A55,Euclid Av,Bk,A C,8th Av - Fulton St,Manhattan,Queens
+H11,Far Rockaway-Mott Av,Q,A,Rockaway,Manhattan,Last Stop
+247,Flatbush Av-Brooklyn College,Bk,2 5,Nostrand,Manhattan,Last Stop
+G31,Flushing Av,Bk,G,Crosstown,Queens,Southbound
+M12,Flushing Av,Bk,M J,Jamaica,Outbound,Manhattan
+701,Flushing-Main St,Q,7,Flushing,Last Stop,Manhattan
+407,Fordham Rd,Bx,4,Jerome Av,Northbound,Manhattan
+D05,Fordham Rd,Bx,B D,Concourse,Northbound,Manhattan
+M05,Forest Av,Q,M,Myrtle Av,Inbound,Middle Village
+G08,Forest Hills-71 Av,Q,E F M R,Queens Blvd,Outbound,Manhattan
+B13,Fort Hamilton Pkwy,Bk,D,West End,Manhattan,Southbound
+F26,Fort Hamilton Pkwy,Bk,F G,6th Av - Culver,Northbound,Southbound
+N03,Fort Hamilton Pkwy,Bk,N,Sea Beach,Manhattan,Coney Island
+A45,Franklin Av,Bk,C,8th Av - Fulton St,Manhattan,Outbound
+S01,Franklin Av,Bk,S,Franklin Shuttle,Last Stop,Prospect Park
+239,Franklin Av-Medgar Evers College,Bk,2 3 4 5,Eastern Pky,Manhattan,Outbound
+136,Franklin St,M,1,Broadway - 7Av,Uptown,Downtown
+216,Freeman St,Bx,2 5,Lenox - White Plains Rd,Northbound,Manhattan
+M04,Fresh Pond Rd,Q,M,Myrtle Av,Inbound,Middle Village
+229,Fulton St,M,2 3,Clark St,Uptown,Brooklyn
+418,Fulton St,M,4 5,Lexington Av,Uptown,Downtown
+A38,Fulton St,M,A C,8th Av - Fulton St,Uptown,Brooklyn
+G36,Fulton St,Bk,G,Crosstown,Queens,Southbound
+M22,Fulton St,M,J Z,Jamaica,Brooklyn,Downtown
+J30,Gates Av,Bk,J Z,Jamaica,Outbound,Manhattan
+L11,Graham Av,Bk,L,Canarsie,Manhattan,Outbound
+237,Grand Army Plaza,Bk,2 3,Eastern Pky,Manhattan,Outbound
+G12,Grand Av-Newtown,Q,M R,Queens Blvd,Outbound,Manhattan
+631,Grand Central-42 St,M,4 5 6,Lexington Av,Uptown,Downtown
+723,Grand Central-42 St,M,7,Flushing,Queens,Hudson Yards
+901,Grand Central-42 St,M,S,Lexington - Shuttle,Times Square,Last Stop
+D22,Grand St,M,B D,6th Av - Culver,Uptown,Brooklyn
+L12,Grand St,Bk,L,Canarsie,Manhattan,Outbound
+A57,Grant Av,Bk,A,Liberty Av,Manhattan,Queens
+S23,Grant City,SI,SIR,Staten Island,Ferry,South Shore
+S27,Grasmere,SI,SIR,Staten Island,Ferry,South Shore
+S19,Great Kills,SI,SIR,Staten Island,Ferry,South Shore
+G26,Greenpoint Av,Bk,G,Crosstown,Queens,Southbound
+208,Gun Hill Rd,Bx,2 5,Lenox - White Plains Rd,Northbound,Manhattan
+503,Gun Hill Rd,Bx,5,Dyre Av,Eastchester,Manhattan
+J29,Halsey St,Bk,J,Jamaica,Outbound,Manhattan
+L19,Halsey St,Q,L,Canarsie,Manhattan,Outbound
+301,Harlem-148 St,M,3,Lenox - White Plains Rd,Last Stop,Downtown
+M14,Hewes St,Bk,M J,Jamaica,Outbound,Manhattan
+A40,High St,Bk,A C,8th Av - Fulton St,Manhattan,Outbound
+134,Houston St,M,1,Broadway - 7Av,Uptown,Downtown
+H03,Howard Beach-JFK Airport,Q,A,Rockaway,Manhattan,Rockaways
+233,Hoyt St,Bk,2 3,Eastern Pky,Manhattan,Outbound
+A42,Hoyt-Schermerhorn Sts,Bk,A C G,8th Av - Fulton St,Westbound,Queens
+S16,Huguenot,SI,SIR,Staten Island,Ferry,South Shore
+720,Hunters Point Av,Q,7,Flushing,Outbound,Manhattan
+613,Hunts Point Av,Bx,6,Pelham,Northbound,Manhattan
+218,Intervale Av,Bx,2 5,Lenox - White Plains Rd,Northbound,Manhattan
+A02,Inwood-207 St,M,A,8th Av - Fulton St,Last Stop,Downtown
+220,Jackson Av,Bx,2 5,Lenox - White Plains Rd,Northbound,Manhattan
+G14,Jackson Hts-Roosevelt Av,Q,E F M R,Queens Blvd,Outbound,Manhattan
+G05,Jamaica Center-Parsons/Archer,Q,E J Z,Queens - Archer,Last Stop,Manhattan
+F01,Jamaica-179 St,Q,F,Queens Blvd,Last Stop,Manhattan
+G07,Jamaica-Van Wyck,Q,E,Queens - Archer,Jamaica,Manhattan
+A41,Jay St-MetroTech,Bk,A C F,8th Av - Fulton St,Manhattan,Outbound
+R29,Jay St-MetroTech,Bk,R,Broadway,Manhattan,Southbound
+S24,Jefferson Av,SI,SIR,Staten Island,Ferry,South Shore
+L15,Jefferson St,Bk,L,Canarsie,Manhattan,Outbound
+707,Junction Blvd,Q,7,Flushing,Outbound,Manhattan
+254,Junius St,Bk,3,Eastern Pky,Manhattan,New Lots
+F06,Kew Gardens-Union Tpke,Q,E F,Queens Blvd,Jamaica,Manhattan
+D35,Kings Hwy,Bk,B Q,Broadway - Brighton,Manhattan,Southbound
+F35,Kings Hwy,Bk,F,6th Av - Culver,Manhattan,Southbound
+N08,Kings Hwy,Bk,N,Sea Beach,Manhattan,Coney Island
+406,Kingsbridge Rd,Bx,4,Jerome Av,Northbound,Manhattan
+D04,Kingsbridge Rd,Bx,B D,Concourse,Northbound,Manhattan
+249,Kingston Av,Bk,3,Eastern Pky,Manhattan,Outbound
+A47,Kingston-Throop Avs,Bk,C,8th Av - Fulton St,Manhattan,Outbound
+M09,Knickerbocker Av,Bk,M,Myrtle Av,Inbound,Middle Village
+J31,Kosciuszko St,Bk,J,Jamaica,Outbound,Manhattan
+A43,Lafayette Av,Bk,C,8th Av - Fulton St,Manhattan,Outbound
+F11,Lexington Av/53 St,M,E F,Queens Blvd,Queens,Downtown
+R11,Lexington Av/59 St,M,N R W,Astoria,Queens,Downtown
+B08,Lexington Av/63 St,M,M Q,63rd St,Uptown & Queens,Downtown
+A52,Liberty Av,Bk,C,8th Av - Fulton St,Manhattan,Outbound
+L26,Livonia Av,Bk,L,Canarsie,Manhattan,Canarsie
+614,Longwood Av,Bx,6,Pelham,Northbound,Manhattan
+L10,Lorimer St,Bk,L,Canarsie,Manhattan,Outbound
+M13,Lorimer St,Bk,M J,Jamaica,Outbound,Manhattan
+106,Marble Hill-225 St,M,1,Broadway - 7Av,The Bronx,Downtown
+M16,Marcy Av,Bk,M J Z,Jamaica,Outbound,Manhattan
+G29,Metropolitan Av,Bk,G,Crosstown,Queens,Southbound
+702,Mets-Willets Point,Q,7,Flushing,Outbound,Manhattan
+M01,Middle Village-Metropolitan Av,Q,M,Myrtle Av,Inbound,Last Stop
+603,Middletown Rd,Bx,6,Pelham,Pelham Bay,Manhattan
+L13,Montrose Av,Bk,L,Canarsie,Manhattan,Outbound
+L14,Morgan Av,Bk,L,Canarsie,Manhattan,Outbound
+505,Morris Park,Bx,5,Dyre Av,Eastchester,Manhattan
+610,Morrison Av-Soundview,Bx,6,Pelham,Northbound,Manhattan
+402,Mosholu Pkwy,Bx,4,Jerome Av,Woodlawn,Manhattan
+411,Mt Eden Av,Bx,4,Jerome Av,Northbound,Manhattan
+M11,Myrtle Av,Bk,M J Z,Jamaica,Outbound,Manhattan
+G32,Myrtle-Willoughby Avs,Bk,G,Crosstown,Queens,Southbound
+L17,Myrtle-Wyckoff Avs,Bk,L,Canarsie,Manhattan,Outbound
+M08,Myrtle-Wyckoff Avs,Bk,M,Myrtle Av,Inbound,Middle Village
+G28,Nassau Av,Bk,G,Crosstown,Queens,Southbound
+D38,Neck Rd,Bk,Q,Broadway - Brighton,Manhattan,Southbound
+F39,Neptune Av,Bk,F,6th Av - Culver,Manhattan,Coney Island
+204,Nereid Av,Bx,2 5,Lenox - White Plains Rd,Northbound,Manhattan
+234,Nevins St,Bk,2 3 4 5,Eastern Pky,Manhattan,Outbound
+S22,New Dorp,SI,SIR,Staten Island,Ferry,South Shore
+257,New Lots Av,Bk,3,Eastern Pky,Manhattan,Last Stop
+L27,New Lots Av,Bk,L,Canarsie,Manhattan,Canarsie
+N04,New Utrecht Av,Bk,N,Sea Beach,Manhattan,Coney Island
+246,Newkirk Av-Little Haiti,Bk,2 5,Nostrand,Manhattan,Flatbush
+D31,Newkirk Plaza,Bk,B Q,Broadway - Brighton,Manhattan,Southbound
+G16,Northern Blvd,Q,M R,Queens Blvd,Outbound,Manhattan
+J21,Norwood Av,Bk,J Z,Jamaica,Outbound,Manhattan
+D01,Norwood-205 St,Bx,D,Concourse,Last Stop,Manhattan
+248,Nostrand Av,Bk,3,Eastern Pky,Manhattan,Outbound
+A46,Nostrand Av,Bk,A C,8th Av - Fulton St,Manhattan,Outbound
+S21,Oakwood Heights,SI,SIR,Staten Island,Ferry,South Shore
+D41,Ocean Pkwy,Bk,Q,Broadway - Brighton,Manhattan,Coney Island
+S26,Old Town,SI,SIR,Staten Island,Ferry,South Shore
+A65,Ozone Park-Lefferts Blvd,Q,A,Liberty Av,Manhattan,Last Stop
+S03,Park Pl,Bk,S,Franklin Shuttle,Franklin Av,Prospect Park
+228,Park Place,M,2 3,Clark St,Uptown,Brooklyn
+608,Parkchester,Bx,6,Pelham,Northbound,Manhattan
+D27,Parkside Av,Bk,Q,Broadway - Brighton,Manhattan,Southbound
+F03,Parsons Blvd,Q,F,Queens Blvd,Jamaica,Manhattan
+601,Pelham Bay Park,Bx,6,Pelham,Last Stop,Manhattan
+211,Pelham Pkwy,Bx,2 5,Lenox - White Plains Rd,Northbound,Manhattan
+504,Pelham Pkwy,Bx,5,Dyre Av,Eastchester,Manhattan
+255,Pennsylvania Av,Bk,3,Eastern Pky,Manhattan,New Lots
+S14,Pleasant Plains,SI,SIR,Staten Island,Ferry,South Shore
+241,President St-Medgar Evers College,Bk,2 5,Nostrand,Manhattan,Flatbush
+R22,Prince St,M,R W,Broadway - Brighton,Uptown,Downtown
+S15,Prince's Bay,SI,SIR,Staten Island,Ferry,South Shore
+219,Prospect Av,Bx,2 5,Lenox - White Plains Rd,Northbound,Manhattan
+R34,Prospect Av,Bk,R,4th Av,Manhattan,Southbound
+D26,Prospect Park,Bk,B Q S,Broadway - Brighton,Northbound,Southbound
+G21,Queens Plaza,Q,E F R,Queens Blvd,Outbound,Manhattan
+718,Queensboro Plaza,Q,7,Flushing,Outbound,Manhattan
+R09,Queensboro Plaza,Q,N W,Astoria,Astoria,Manhattan
+A49,Ralph Av,Bk,C,8th Av - Fulton St,Manhattan,Outbound
+139,Rector St,M,1,Broadway - 7Av,Uptown,Downtown
+R26,Rector St,M,R W,Broadway,Uptown,Downtown
+S13,Richmond Valley,SI,SIR,Staten Island,Ferry,Tottenville
+253,Rockaway Av,Bk,3,Eastern Pky,Manhattan,New Lots
+A50,Rockaway Av,Bk,C,8th Av - Fulton St,Manhattan,Outbound
+A61,Rockaway Blvd,Q,A,Liberty Av,Manhattan,Outbound
+H15,Rockaway Park-Beach 116 St,Q,A S,Rockaway,Inbound,Last Stop
+B06,Roosevelt Island,M,M,63rd St,Queens,Downtown
+252,Saratoga Av,Bk,3,Eastern Pky,Manhattan,New Lots
+M06,Seneca Av,Q,M,Myrtle Av,Inbound,Middle Village
+D39,Sheepshead Bay,Bk,B Q,Broadway - Brighton,Manhattan,Southbound
+A54,Shepherd Av,Bk,C,8th Av - Fulton St,Manhattan,Outbound
+217,Simpson St,Bx,2 5,Lenox - White Plains Rd,Northbound,Manhattan
+F22,Smith-9 Sts,Bk,F G,6th Av - Culver,Northbound,Southbound
+142,South Ferry,M,1,Broadway - 7Av,Uptown,Last Stop
+638,Spring St,M,6,Lexington Av,Uptown,Downtown
+A33,Spring St,M,C E,8th Av - Fulton St,Uptown,Downtown
+S31,St George,SI,SIR,Staten Island,Last Stop,South Shore
+609,St Lawrence Av,Bx,6,Pelham,Northbound,Manhattan
+S29,Stapleton,SI,SIR,Staten Island,Ferry,South Shore
+G19,Steinway St,Q,M R,Queens Blvd,Outbound,Manhattan
+242,Sterling St,Bk,2 5,Nostrand,Manhattan,Flatbush
+F04,Sutphin Blvd,Q,F,Queens Blvd,Jamaica,Manhattan
+G06,Sutphin Blvd-Archer Av-JFK Airport,Q,E J Z,Queens - Archer,Jamaica,Manhattan
+L25,Sutter Av,Bk,L,Canarsie,Manhattan,Canarsie
+251,Sutter Av-Rutland Rd,Bk,3,Eastern Pky,Manhattan,New Lots
+127,Times Sq-42 St,M,1 2 3,Broadway - 7Av,Uptown,Downtown
+725,Times Sq-42 St,M,7,Flushing,Queens,Hudson Yards
+902,Times Sq-42 St,M,S,Lexington - Shuttle,Last Stop,Grand Central
+R16,Times Sq-42 St,M,N Q R W,Broadway - Brighton,Uptown,Downtown
+S30,Tompkinsville,SI,SIR,Staten Island,Ferry,South Shore
+S09,Tottenville,SI,SIR,Staten Island,Ferry,Last Stop
+D07,Tremont Av,Bx,B D,Concourse,Northbound,Manhattan
+R32,Union St,Bk,R,4th Av,Manhattan,Southbound
+A48,Utica Av,Bk,A C,8th Av - Fulton St,Manhattan,Outbound
+101,Van Cortlandt Park-242 St,Bx,1,Broadway - 7Av,Last Stop,Manhattan
+256,Van Siclen Av,Bk,3,Eastern Pky,Manhattan,New Lots
+A53,Van Siclen Av,Bk,C,8th Av - Fulton St,Manhattan,Outbound
+J23,Van Siclen Av,Bk,J Z,Jamaica,Outbound,Manhattan
+721,Vernon Blvd-Jackson Av,Q,7,Flushing,Outbound,Manhattan
+A32,W 4 St-Wash Sq,M,A C E,8th Av - Fulton St,Uptown,Downtown
+D20,W 4 St-Wash Sq,M,B D F M,6th Av - Culver,Uptown,Downtown
+D42,W 8 St-NY Aquarium,Bk,F Q,Broadway - Brighton,Manhattan,Coney Island
+138,WTC Cortlandt,M,1,Broadway - 7Av,Uptown,Downtown
+201,Wakefield-241 St,Bx,2,Lenox - White Plains Rd,Last Stop,Manhattan
+230,Wall St,M,2 3,Clark St,Uptown,Brooklyn
+419,Wall St,M,4 5,Lexington Av,Uptown,Downtown
+214,West Farms Sq-E Tremont Av,Bx,2 5,Lenox - White Plains Rd,Northbound,Manhattan
+604,Westchester Sq-E Tremont Av,Bx,6,Pelham,Pelham Bay,Manhattan
+R27,Whitehall St-South Ferry,M,R W,Broadway,Uptown,Downtown
+612,Whitlock Av,Bx,6,Pelham,Northbound,Manhattan
+L20,Wilson Av,Bk,L,Canarsie,Manhattan,Outbound
+243,Winthrop St,Bk,2 5,Nostrand,Manhattan,Flatbush
+G11,Woodhaven Blvd,Q,M R,Queens Blvd,Outbound,Manhattan
+J15,Woodhaven Blvd,Q,J Z,Jamaica,Jamaica,Manhattan
+401,Woodlawn,Bx,4,Jerome Av,Last Stop,Manhattan
+E01,World Trade Center,M,E,8th Av - Fulton St,Uptown,Last Stop
+F18,York St,Bk,F,6th Av - Culver,Manhattan,Southbound
+606,Zerega Av,Bx,6,Pelham,Pelham Bay,Manhattan

@@ -1,0 +1,11 @@
+# Your personal routes: never committed
+routes.local.json
+*.local.json
+.venv/
+.venv-ha/
+__pycache__/
+.pytest_cache/
+*.pyc
+secrets.yaml
+.env
+.DS_Store

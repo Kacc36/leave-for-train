@@ -1,0 +1,121 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "New route",
+        "description": "Name the route (e.g. JFK). Its sensors will be named after it, e.g. sensor.leave_jfk_time.",
+        "data": {
+          "name": "Route name",
+          "arrive_by_entity": "Arrive-by time (helper)",
+          "active_entity": "On/off switch (optional)",
+          "buffer_min": "Buffer: arrive this many minutes early"
+        },
+        "data_description": {
+          "arrive_by_entity": "A Date and/or time helper holding when you must be there. Time-only = today (or tomorrow if that time has passed).",
+          "active_entity": "A Toggle helper. While it's off, nothing is fetched from the MTA."
+        }
+      },
+      "reconfigure": {
+        "title": "Rebuild route",
+        "description": "Change the basics, then edit the steps: remove steps from the end and add new ones.",
+        "data": {
+          "name": "Route name",
+          "arrive_by_entity": "Arrive-by time (helper)",
+          "active_entity": "On/off switch (optional)",
+          "buffer_min": "Buffer: arrive this many minutes early"
+        },
+        "data_description": {
+          "arrive_by_entity": "A Date and/or time helper holding when you must be there. Time-only = today (or tomorrow if that time has passed).",
+          "active_entity": "A Toggle helper. While it's off, nothing is fetched from the MTA."
+        }
+      },
+      "legs": {
+        "title": "Route steps: {name}",
+        "description": "From your door to the destination, in order:\n\n{legs}",
+        "menu_options": {
+          "add_walk": "Add a walk",
+          "add_ride": "Add a subway ride",
+          "add_fixed": "Add a fixed time (AirTrain, bus, wait...)",
+          "remove_last": "Remove the last step",
+          "finish": "Finish"
+        }
+      },
+      "add_walk": {
+        "title": "Add a walk",
+        "data": {
+          "minutes": "Minutes",
+          "label": "Label"
+        },
+        "data_description": {
+          "label": "Shown in the step list, e.g. walk or transfer."
+        }
+      },
+      "add_fixed": {
+        "title": "Add a fixed time",
+        "description": "Anything without live data: AirTrain, shuttle bus, security...",
+        "data": {
+          "label": "Label",
+          "minutes": "Minutes"
+        }
+      },
+      "add_ride": {
+        "title": "Add a subway ride",
+        "description": "Which line(s) can you take for this ride? Pick several if any of them works (e.g. N and W). The first one that gets you there is used.",
+        "data": {
+          "lines": "Lines"
+        }
+      },
+      "ride_stations": {
+        "title": "{lines} train: where from and to?",
+        "description": "Only stations on {lines} are listed. Direction is worked out automatically from live data.",
+        "data": {
+          "from": "Get on at",
+          "to": "Get off at"
+        }
+      }
+    },
+    "error": {
+      "entity_not_found": "That entity doesn't exist. Create the helper first (Settings > Devices & services > Helpers).",
+      "pick_a_line": "Pick at least one line.",
+      "same_station": "Get on and get off must be different stations."
+    },
+    "abort": {
+      "already_configured": "A route with this name already exists.",
+      "invalid_route": "That route isn't valid: it needs at least one subway ride.",
+      "reconfigure_successful": "Route updated."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Adjust route",
+        "description": "Steps:\n\n{legs}\n\nTo change stations or add/remove steps, use Reconfigure instead.",
+        "data": {
+          "arrive_by_entity": "Arrive-by time (helper)",
+          "active_entity": "On/off switch (optional)",
+          "buffer_min": "Buffer: arrive this many minutes early",
+          "minutes_1": "Step 1: minutes",
+          "minutes_2": "Step 2: minutes",
+          "minutes_3": "Step 3: minutes",
+          "minutes_4": "Step 4: minutes",
+          "minutes_5": "Step 5: minutes",
+          "minutes_6": "Step 6: minutes",
+          "minutes_7": "Step 7: minutes",
+          "minutes_8": "Step 8: minutes",
+          "minutes_9": "Step 9: minutes",
+          "minutes_10": "Step 10: minutes",
+          "minutes_11": "Step 11: minutes",
+          "minutes_12": "Step 12: minutes"
+        },
+        "data_description": {
+          "arrive_by_entity": "A Date and/or time helper holding when you must be there. Time-only = today (or tomorrow if that time has passed).",
+          "active_entity": "A Toggle helper. While it's off, nothing is fetched from the MTA."
+        }
+      }
+    },
+    "error": {
+      "entity_not_found": "That entity doesn't exist."
+    }
+  },
+  "selector": {}
+}
