@@ -1,9 +1,9 @@
 # Leave for Train
 
-**When should I leave?** A live NYC subway leave-time planner for Home Assistant
-(and the command line). You describe your trip as steps: walk, take a train,
-transfer, ride another train, add fixed time for things like the AirTrain.
-It chains **live MTA train positions leg by leg** to tell you the latest time
+**When should I leave?** A live NYC subway and bus leave-time planner for Home
+Assistant (and the command line). You describe your trip as steps: walk, take a
+train, transfer, ride a bus, add fixed time for things like the AirTrain.
+It chains **live MTA train and bus predictions leg by leg** to tell you the latest time
 you can leave home and still arrive on time.
 
 ```
@@ -20,12 +20,14 @@ arrive 8:45 · by 9:00
   planners don't know about (a short street walk between two stations) work fine.
 - **Honest.** If the data is old or a feed is down, it says so. If no option
   gets you there on time, it shows the earliest arrival and flags it late.
-- **No API key.** MTA subway feeds are free and open.
+- **No API key for the subway.** MTA subway feeds are free and open. Bus rides
+  use MTA Bus Time, which needs a free API key; you paste it into Home
+  Assistant once and it never shows up in sensors or logs.
 - **Polite.** One request per feed per minute, and nothing at all while the route's
   on/off switch is off.
 
-Subway only for live legs (all lines, including shuttles and SIR). Buses and
-other transit can be added as fixed-time steps.
+Live legs: every subway line (including shuttles and SIR) and every MTA bus
+line (local, Select Bus, express). Anything else can be a fixed-time step.
 
 ## How it works
 
@@ -105,12 +107,18 @@ home station never ends up in a commit) and edit:
 | `{"walk": 6}` | 6 minutes on foot (optional `"label": "transfer"`) |
 | `{"fixed": 20, "label": "AirTrain"}` | any constant time without live data |
 | `{"ride": ["N", "W"], "from": "...", "to": "..."}` | subway ride on any of these lines; stations by name or GTFS stop ID (`--stations` shows both) |
+| `{"bus": "MTA NYCT_B63", "from": "MTA_308214", "to": "MTA_308220"}` | bus ride; Bus Time line ID and stop IDs (one ID per direction; easiest to set up in HA, which looks them up). Optional `line_name`, `from_name`, `to_name` for display |
+
+For bus rides on the command line, set your Bus Time API key in the
+environment: `MTA_BUSTIME_KEY=... python leave.py --route ...` (it is never printed).
 
 `buffer_min`: how many minutes before the arrive-by time you want to be there.
 
 ## Behaviour details
 
 - **Stale**: any feed older than 120 s, or unreadable.
+- **Buses**: predictions exist only for buses already on the road, so a bus
+  leg can't be planned further ahead than about one trip of the line.
 - **Countdown** is rounded down: it never shows more time than you have.
 - **Arrive-by `HH:MM`** means today; if that's more than 6 h ago, tomorrow (so
   01:30 works late at night). In HA, a date+time helper is used exactly.
@@ -134,6 +142,6 @@ uv pip install --python .venv-ha/bin/python pytest-homeassistant-custom-componen
 
 ## Data and disclaimer
 
-Real-time data: MTA GTFS-Realtime subway feeds. Station list: "MTA Subway
+Real-time data: MTA GTFS-Realtime subway feeds and MTA Bus Time. Station list: "MTA Subway
 Stations" on data.ny.gov. This project is not affiliated with or endorsed by
 the MTA. Real-time data can be wrong; leave yourself a margin.

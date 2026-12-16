@@ -11,6 +11,7 @@ CONF_ACTIVE_ENTITY = "active_entity"
 CONF_ARRIVE_BY_TIME = "arrive_by_time"   # starting value of the built-in time box
 CONF_BUFFER = "buffer_min"
 CONF_LEGS = "legs"
+CONF_BUSTIME_KEY = "bustime_api_key"     # MTA Bus Time API key (only for bus rides)
 
 STATUS_OK = "ok"
 STATUS_LATE_RISK = "late_risk"
@@ -40,6 +41,8 @@ def effective_config(data: Mapping[str, Any], options: Mapping[str, Any]) -> dic
         if options.get(CONF_ARRIVE_BY_TIME):
             cfg[CONF_ARRIVE_BY_TIME] = options[CONF_ARRIVE_BY_TIME]
         cfg[CONF_LEGS] = [dict(l) for l in options[CONF_LEGS]]
+        if options.get(CONF_BUSTIME_KEY):
+            cfg[CONF_BUSTIME_KEY] = options[CONF_BUSTIME_KEY]
         return cfg
     for key in (CONF_ARRIVE_BY_ENTITY, CONF_ACTIVE_ENTITY, CONF_BUFFER):
         if key in options:

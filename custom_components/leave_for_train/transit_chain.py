@@ -4,8 +4,10 @@ A route is an ordered list of legs:
 
     Fixed(minutes)              a walk, a transfer, an AirTrain allowance...
     Ride(lines, board, alight)  a subway ride, timed from live MTA data
+    BusRide(line, board, alight) a bus ride, timed from live MTA Bus Time data
+                                (needs a free Bus Time API key)
 
-Every subway leg uses the *same trip's* live GTFS-Realtime times at the
+Every ride uses the *same trip's* live GTFS-Realtime times at the
 boarding and alighting stations: no average ride times. For each live trip
 of the first ride, the planner walks the rest of the route (catching the first
 trip of each later ride that leaves after you get there) and gets an arrival.
@@ -13,6 +15,11 @@ It then shows the latest leave time that still arrives by
 `arrive_by - buffer`, or, if none does, the earliest arrival flagged late.
 
 Direction is inferred: only trips that stop at `board` before `alight` count.
+
+Bus rides come from the Bus Time SIRI VehicleMonitoring API: every bus on the
+line with its predicted arrival at each stop ahead. The API key is never part
+of a feed key, error or log line: feeds are keyed "bustime:<line ref>" and the
+key is only added to the request itself.
 
 Pure Python + gtfs-realtime-bindings. No Home Assistant imports here, so the
 same file runs the CLI (`leave.py`) and the HA integration.
@@ -22,7 +29,7 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
-from typing import Dict, Iterable, List, Optional, Sequence, Tuple, Union
+from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple, Union
 from zoneinfo import ZoneInfo
 
 TZ = ZoneInfo("America/New_York")
@@ -107,7 +114,75 @@ class Ride:
             raise ValueError("a ride needs two different stations")
 
 
-Leg = Union[Fixed, Ride]
+@dataclass(frozen=True)
+class BusRide:
+    """A bus ride between two Bus Time stops (e.g. MTA_308214).
+
+    Bus stop IDs are one per direction, so the pair fixes the direction.
+    """
+    line: str                 # Bus Time line ref, e.g. "MTA NYCT_M60+"
+    board: str
+    alight: str
+    board_name: str = ""
+    alight_name: str = ""
+    line_name: str = ""       # what riders call it, e.g. "M60-SBS"
+
+    def __post_init__(self):
+        if not self.line:
+            raise ValueError("a bus ride needs a line")
+        if self.board == self.alight:
+            raise ValueError("a ride needs two different stops")
+
+    @property
+    def label(self) -> str:
+        return self.line_name or short_bus_name(self.line)
+
+
+Leg = Union[Fixed, Ride, BusRide]
+RIDES = (Ride, BusRide)
+
+BUS_FEED_PREFIX = "bustime:"
+BUSTIME_VM_URL = "https://bustime-classic.mta.info/api/siri/vehicle-monitoring.json"
+BUSTIME_OBA_URL = "https://bustime-classic.mta.info/api/where/"
+BUS_AGENCIES = ("MTA NYCT", "MTABC")
+
+
+def short_bus_name(line_ref: str) -> str:
+    """'MTA NYCT_M60+' -> 'M60+'."""
+    return line_ref.split("_", 1)[-1]
+
+
+def bus_feed_key(line_ref: str) -> str:
+    return BUS_FEED_PREFIX + line_ref
+
+
+def is_bus_feed(key: str) -> bool:
+    return key.startswith(BUS_FEED_PREFIX)
+
+
+def bus_line_of(key: str) -> str:
+    return key[len(BUS_FEED_PREFIX):]
+
+
+def bustime_params(line_ref: str, api_key: str) -> Dict[str, str]:
+    """Query for one line's live buses, with every stop ahead of each bus."""
+    return {"key": api_key, "version": "2", "LineRef": line_ref,
+            "VehicleMonitoringDetailLevel": "calls", "MaximumNumberOfCallsOnwards": "100"}
+
+
+def redact(text: str, secret: Optional[str]) -> str:
+    """Remove an API key from text bound for an error message or log."""
+    text = str(text)
+    if secret:
+        text = text.replace(secret, "***")
+        from urllib.parse import quote, quote_plus
+        for enc in (quote(secret, safe=""), quote_plus(secret)):
+            text = text.replace(enc, "***")
+    return text
+
+
+class BusTimeError(RuntimeError):
+    """The Bus Time API answered with an error (bad key, unknown line...)."""
 
 
 @dataclass(frozen=True)
@@ -118,18 +193,27 @@ class Route:
 
     def __post_init__(self):
         object.__setattr__(self, "legs", tuple(self.legs))
-        if not any(isinstance(l, Ride) for l in self.legs):
-            raise ValueError("a route needs at least one subway ride")
+        if not any(isinstance(l, RIDES) for l in self.legs):
+            raise ValueError("a route needs at least one subway or bus ride")
 
     @property
     def feeds(self) -> Tuple[str, ...]:
         urls: List[str] = []
         for leg in self.legs:
             if isinstance(leg, Ride):
-                for u in feeds_for(leg.lines):
-                    if u not in urls:
-                        urls.append(u)
+                new = feeds_for(leg.lines)
+            elif isinstance(leg, BusRide):
+                new = (bus_feed_key(leg.line),)
+            else:
+                continue
+            for u in new:
+                if u not in urls:
+                    urls.append(u)
         return tuple(urls)
+
+    @property
+    def needs_bus_key(self) -> bool:
+        return any(isinstance(l, BusRide) for l in self.legs)
 
 
 # --------------------------------------------------------------------------
@@ -165,8 +249,8 @@ class FeedSnapshot:
 
 @dataclass(frozen=True)
 class LegResult:
-    kind: str                         # "ride" | "fixed"
-    label: str                        # line (e.g. "A") or fixed-leg label
+    kind: str                         # "ride" | "bus" | "fixed"
+    label: str                        # line (e.g. "A", "M60-SBS") or fixed-leg label
     start: datetime
     end: datetime
     board_name: str = ""
@@ -243,12 +327,87 @@ def parse_feed_bytes(content: bytes, url: str = "") -> FeedSnapshot:
     return parse_feed(msg, url)
 
 
-def fetch_feed(url: str, session=None) -> FeedSnapshot:
+def _iso(v: Any) -> Optional[datetime]:
+    if not v:
+        return None
+    try:
+        return datetime.fromisoformat(str(v).replace("Z", "+00:00")).astimezone(TZ)
+    except ValueError:
+        return None
+
+
+def siri_error(data: Any) -> Optional[str]:
+    """The error text of a SIRI response, or None if it isn't an error."""
+    try:
+        sd = data["Siri"]["ServiceDelivery"]
+    except (KeyError, TypeError):
+        return "not a Bus Time response"
+    for d in sd.get("VehicleMonitoringDelivery") or []:
+        ec = d.get("ErrorCondition")
+        if ec:
+            return str(ec.get("Description") or (ec.get("OtherError") or {}).get("ErrorText")
+                       or "Bus Time error")
+    return None
+
+
+def parse_siri(data: Any, key: str = "") -> FeedSnapshot:
+    """Bus Time SIRI VehicleMonitoring JSON (with calls) -> FeedSnapshot.
+
+    One Trip per bus journey; its stops are the bus's current stop and every
+    stop ahead with a predicted arrival. Raises BusTimeError on an API error.
+    """
+    err = siri_error(data)
+    if err:
+        raise BusTimeError(err)
+    sd = data["Siri"]["ServiceDelivery"]
+    ts = _iso(sd.get("ResponseTimestamp")) or datetime.now(TZ)
+    trips: List[Trip] = []
+    for d in sd.get("VehicleMonitoringDelivery") or []:
+        for va in d.get("VehicleActivity") or []:
+            j = va.get("MonitoredVehicleJourney") or {}
+            calls = [j.get("MonitoredCall") or {}]
+            calls += (j.get("OnwardCalls") or {}).get("OnwardCall") or []
+            stops: Dict[str, StopTime] = {}
+            for c in calls:
+                sid = c.get("StopPointRef")
+                arr, dep = _iso(c.get("ExpectedArrivalTime")), _iso(c.get("ExpectedDepartureTime"))
+                if sid and (arr or dep) and sid not in stops:
+                    stops[sid] = StopTime(arr, dep)
+            jid = ((j.get("FramedVehicleJourneyRef") or {}).get("DatedVehicleJourneyRef")
+                   or j.get("VehicleRef") or "")
+            trips.append(Trip(str(j.get("LineRef") or ""), str(jid), stops))
+    return FeedSnapshot(key, ts, trips)
+
+
+def fetch_feed(url: str, session=None, bus_key: Optional[str] = None) -> FeedSnapshot:
     import requests
 
+    if is_bus_feed(url):
+        return fetch_bus_feed(bus_line_of(url), bus_key or "", session)
     r = (session or requests).get(url, timeout=HTTP_TIMEOUT_S)
     r.raise_for_status()
     return parse_feed_bytes(r.content, url)
+
+
+def fetch_bus_feed(line_ref: str, api_key: str, session=None) -> FeedSnapshot:
+    """Live buses on one line. Errors never include the key."""
+    import requests
+
+    if not api_key:
+        raise BusTimeError("no Bus Time API key set")
+    try:
+        r = (session or requests).get(BUSTIME_VM_URL, params=bustime_params(line_ref, api_key),
+                                      timeout=HTTP_TIMEOUT_S)
+        try:
+            data = r.json()
+        except ValueError:
+            r.raise_for_status()
+            raise BusTimeError(f"HTTP {r.status_code}: not JSON") from None
+    except BusTimeError:
+        raise
+    except Exception as e:  # requests errors can carry the URL, and so the key
+        raise BusTimeError(redact(f"{type(e).__name__}: {e}", api_key)) from None
+    return parse_siri(data, bus_feed_key(line_ref))
 
 
 # --------------------------------------------------------------------------
@@ -286,13 +445,39 @@ def ride_options(ride: Ride, trips: Iterable[Trip]) -> List[_Option]:
     return out
 
 
+def bus_options(ride: BusRide, trips: Iterable[Trip]) -> List[_Option]:
+    """Live buses on `ride.line` with predictions at board, then later at alight."""
+    out: List[_Option] = []
+    for trip in trips:
+        if trip.route != ride.line:
+            continue
+        b, a = trip.stops.get(ride.board), trip.stops.get(ride.alight)
+        if not b or not a:
+            continue
+        dep, arr = b.depart_or_arrive, a.arrive_or_depart
+        if dep and arr and arr > dep:
+            out.append((dep, arr, ride.label, trip.trip_id))
+    out.sort()
+    return out
+
+
+def leg_options(leg: Leg, trips: Iterable[Trip]) -> List[_Option]:
+    return bus_options(leg, trips) if isinstance(leg, BusRide) else ride_options(leg, trips)
+
+
+def _ride_result(leg: Leg, o: _Option) -> LegResult:
+    return LegResult("bus" if isinstance(leg, BusRide) else "ride", o[2], o[0], o[1],
+                     leg.board_name or leg.board, leg.alight_name or leg.alight, o[3])
+
+
 def build_candidates(route: Route, trips: Sequence[Trip], deadline: datetime) -> List[Candidate]:
-    first = next(i for i, l in enumerate(route.legs) if isinstance(l, Ride))
+    first = next(i for i, l in enumerate(route.legs) if isinstance(l, RIDES))
     lead_min = sum(l.minutes for l in route.legs[:first])  # all Fixed by definition
-    options = {i: ride_options(l, trips) for i, l in enumerate(route.legs) if isinstance(l, Ride)}
+    options = {i: leg_options(l, trips) for i, l in enumerate(route.legs) if isinstance(l, RIDES)}
 
     out: List[Candidate] = []
-    for dep, arr, rid, tid in options[first]:
+    for opt in options[first]:
+        dep, arr = opt[0], opt[1]
         start = dep - timedelta(minutes=lead_min)
         legs: List[LegResult] = []
         t = start
@@ -300,9 +485,7 @@ def build_candidates(route: Route, trips: Sequence[Trip], deadline: datetime) ->
             legs.append(LegResult("fixed", leg.label, t, t + timedelta(minutes=leg.minutes),
                                   minutes=leg.minutes))
             t += timedelta(minutes=leg.minutes)
-        ride = route.legs[first]
-        legs.append(LegResult("ride", rid, dep, arr, ride.board_name or ride.board,
-                              ride.alight_name or ride.alight, tid))
+        legs.append(_ride_result(route.legs[first], opt))
         t = arr
         for i in range(first + 1, len(route.legs)):
             leg = route.legs[i]
@@ -314,9 +497,7 @@ def build_candidates(route: Route, trips: Sequence[Trip], deadline: datetime) ->
             catch = next((o for o in options[i] if o[0] >= t), None)
             if catch is None:
                 break
-            legs.append(LegResult("ride", catch[2], catch[0], catch[1],
-                                  leg.board_name or leg.board, leg.alight_name or leg.alight,
-                                  catch[3]))
+            legs.append(_ride_result(leg, catch))
             t = catch[1]
         else:
             out.append(Candidate(start, t, tuple(legs), t <= deadline))
@@ -359,7 +540,9 @@ def plan(route: Route, snapshots: Dict[str, Optional[FeedSnapshot]], now: dateti
 
 
 def feed_name(url: str) -> str:
-    """Short name for a feed URL: 'ace', 'nqrw', '1-7'..."""
+    """Short name for a feed: 'ace', 'nqrw', '1-7', 'bus M60+'..."""
+    if is_bus_feed(url):
+        return "bus " + short_bus_name(bus_line_of(url))
     tail = url.rsplit("gtfs", 1)[-1].lstrip("-")
     return tail or "1-7"
 
@@ -378,7 +561,7 @@ def _mins(m: float) -> str:
 def leg_chain(c: Candidate) -> str:
     parts = []
     for leg in c.legs:
-        if leg.kind == "ride":
+        if leg.kind in ("ride", "bus"):
             parts.append(f"{leg.label} {leg.board_name} {hm(leg.start)} -> "
                          f"{leg.alight_name} {hm(leg.end)}")
         else:
@@ -395,7 +578,7 @@ def format_plan(p: Plan) -> str:
                      "Times below are NOT live.")
     lines += [f"!! {e}" for e in p.errors]
     if p.status == "NO_DATA":
-        lines.append("NO DATA: could not read MTA feeds.")
+        lines.append("NO DATA: could not read the MTA live data.")
         return "\n".join(lines)
     if p.chosen is None:
         lines.append("NO CHAIN: no live connection found for this route.")

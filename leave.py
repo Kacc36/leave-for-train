@@ -9,11 +9,15 @@
 
 Routes come from routes.local.json (yours, not committed) if it exists,
 otherwise routes.example.json. See README for the format.
+
+Bus rides need an MTA Bus Time API key in the environment variable
+MTA_BUSTIME_KEY (it is never printed).
 """
 from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 import warnings
 from datetime import datetime
@@ -38,22 +42,26 @@ def load_routes(path: Path) -> Dict[str, dict]:
     return data.get("routes", {})
 
 
-def fetch_and_plan(route: tc.Route, arrive_by_hhmm: str, session=None) -> tc.Plan:
+def fetch_and_plan(route: tc.Route, arrive_by_hhmm: str, session=None,
+                   bus_key: Optional[str] = None) -> tc.Plan:
+    if bus_key is None:
+        bus_key = os.environ.get("MTA_BUSTIME_KEY", "").strip()
     snaps: Dict[str, Optional[tc.FeedSnapshot]] = {}
     errors = []
     for url in route.feeds:
         try:
-            snaps[url] = tc.fetch_feed(url, session)
+            snaps[url] = tc.fetch_feed(url, session, bus_key=bus_key)
         except Exception as exc:  # report, don't crash
             snaps[url] = None
-            errors.append(f"{tc.feed_name(url)} feed: {type(exc).__name__}: {exc}")
+            msg = tc.redact(str(exc), bus_key)
+            errors.append(f"{tc.feed_name(url)} feed: {type(exc).__name__}: {msg}")
     now = datetime.now(tc.TZ)
     return tc.plan(route, snaps, now, tc.resolve_arrive_by(arrive_by_hhmm, now), errors)
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
     warnings.filterwarnings("ignore", message=".*OpenSSL.*")  # macOS LibreSSL noise
-    ap = argparse.ArgumentParser(description="Live NYC subway leave-time planner.")
+    ap = argparse.ArgumentParser(description="Live NYC subway and bus leave-time planner.")
     ap.add_argument("--route", help="route key from the config file")
     ap.add_argument("--by", help="arrive-by time HH:MM (New York time)")
     ap.add_argument("--config", type=Path, help="routes JSON (default: routes.local.json, "

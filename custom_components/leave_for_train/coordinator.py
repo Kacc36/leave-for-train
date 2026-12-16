@@ -26,6 +26,7 @@ from .const import (
     CONF_ACTIVE_ENTITY,
     CONF_ARRIVE_BY_ENTITY,
     CONF_ARRIVE_BY_TIME,
+    CONF_BUSTIME_KEY,
     DOMAIN,
     STATUS_IDLE,
     STATUS_NO_TIME,
@@ -80,6 +81,7 @@ class RouteCoordinator(DataUpdateCoordinator[RouteData]):
         self.active_entity: Optional[str] = cfg.get(CONF_ACTIVE_ENTITY) or None
         self.own_time: Optional[time] = parse_time(cfg.get(CONF_ARRIVE_BY_TIME))
         self.own_active: bool = True
+        self._bus_key: str = str(cfg.get(CONF_BUSTIME_KEY) or "")
         self._session = async_get_clientsession(hass)
 
     @callback
@@ -123,12 +125,33 @@ class RouteCoordinator(DataUpdateCoordinator[RouteData]):
         await self.async_refresh()
 
     async def _fetch(self, url: str) -> tc.FeedSnapshot:
+        if tc.is_bus_feed(url):
+            return await self._fetch_bus(tc.bus_line_of(url))
         # encoded=True keeps the %2F intact; the plain-slash URL returns 403.
         async with asyncio.timeout(tc.HTTP_TIMEOUT_S):
             resp = await self._session.get(URL(url, encoded=True))
             resp.raise_for_status()
             content = await resp.read()
         return await self.hass.async_add_executor_job(tc.parse_feed_bytes, content, url)
+
+    async def _fetch_bus(self, line_ref: str) -> tc.FeedSnapshot:
+        """One Bus Time request per bus line per minute. The key stays out of errors."""
+        if not self._bus_key:
+            raise tc.BusTimeError("no Bus Time API key: add it under Configure > Settings")
+        try:
+            async with asyncio.timeout(tc.HTTP_TIMEOUT_S):
+                resp = await self._session.get(
+                    tc.BUSTIME_VM_URL, params=tc.bustime_params(line_ref, self._bus_key))
+                status = resp.status
+                try:
+                    data = await resp.json(content_type=None)
+                except ValueError:
+                    raise tc.BusTimeError(f"HTTP {status}: not JSON") from None
+        except (tc.BusTimeError, asyncio.CancelledError):
+            raise
+        except Exception as err:  # aiohttp errors can carry the URL, and so the key
+            raise tc.BusTimeError(tc.redact(f"{type(err).__name__}: {err}", self._bus_key)) from None
+        return tc.parse_siri(data, tc.bus_feed_key(line_ref))
 
     async def _async_update_data(self) -> RouteData:
         if self.active_entity:
@@ -151,8 +174,9 @@ class RouteCoordinator(DataUpdateCoordinator[RouteData]):
                 raise res
             if isinstance(res, BaseException):
                 snaps[url] = None
-                errors.append(f"{tc.feed_name(url)} feed: {type(res).__name__}: {res}")
-                _LOGGER.warning("MTA %s feed failed: %s", tc.feed_name(url), res)
+                msg = tc.redact(str(res), self._bus_key)
+                errors.append(f"{tc.feed_name(url)} feed: {type(res).__name__}: {msg}")
+                _LOGGER.warning("MTA %s feed failed: %s", tc.feed_name(url), msg)
             else:
                 snaps[url] = res
 

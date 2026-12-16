@@ -16,6 +16,11 @@ Leg types:
   {"ride": [LINES], "from": X, "to": Y} subway ride; X/Y = station name or
                                        GTFS stop ID (e.g. "A41"). Direction is
                                        worked out from live data.
+  {"bus": "MTA NYCT_B63", "from": "MTA_308214", "to": "MTA_308220",
+   "line_name": "B63", "from_name": "...", "to_name": "..."}
+                                       bus ride; Bus Time line ref and stop IDs
+                                       (one per direction). Needs a Bus Time
+                                       API key. The *_name keys are display only.
 """
 from __future__ import annotations
 
@@ -68,7 +73,19 @@ def leg_from_dict(d: Dict[str, Any], where: str = "leg") -> tc.Leg:
         if board.stop_id == alight.stop_id:
             raise RouteConfigError(f"{where}: 'from' and 'to' are the same station")
         return tc.Ride(lines, board.stop_id, alight.stop_id, board.name, alight.name)
-    raise RouteConfigError(f"{where}: needs one of 'walk', 'fixed' or 'ride': {d}")
+    if "bus" in d:
+        line = str(d["bus"]).strip()
+        if not line:
+            raise RouteConfigError(f"{where}: a bus ride needs a line")
+        try:
+            board, alight = str(d["from"]).strip(), str(d["to"]).strip()
+        except KeyError as e:
+            raise RouteConfigError(f"{where}: a bus ride needs 'from' and 'to' stop IDs") from e
+        if board == alight:
+            raise RouteConfigError(f"{where}: 'from' and 'to' are the same stop")
+        return tc.BusRide(line, board, alight, str(d.get("from_name") or board),
+                          str(d.get("to_name") or alight), str(d.get("line_name") or ""))
+    raise RouteConfigError(f"{where}: needs one of 'walk', 'fixed', 'ride' or 'bus': {d}")
 
 
 def route_from_dict(d: Dict[str, Any], default_name: str = "Route") -> tc.Route:
@@ -95,7 +112,13 @@ def describe_leg(d: Dict[str, Any]) -> str:
             s = st.by_id(str(d[key]))
             names.append(s.name if s else str(d[key]))
         return f"{'/'.join(lines)} train {names[0]} -> {names[1]}"
+    if "bus" in d:
+        return f"{_bus_name(d)} bus {d.get('from_name') or d['from']} -> {d.get('to_name') or d['to']}"
     return str(d)
+
+
+def _bus_name(d: Dict[str, Any]) -> str:
+    return str(d.get("line_name") or tc.short_bus_name(str(d["bus"])))
 
 
 # --- rides from two station names, and routes typed as one line of text --
@@ -175,20 +198,37 @@ def _num(v: str) -> Any:
     return int(f) if f.is_integer() else f
 
 
-def parse_route_text(text: str) -> List[Dict[str, Any]]:
+_BUS_TEXT = re.compile(r"^bus\s+(.+?)\s*:\s*(.+?)\s*(?:->|→|>)\s*(.+)$", re.I)
+
+
+def parse_route_text(text: str, known: Sequence[Dict[str, Any]] = ()) -> List[Dict[str, Any]]:
     """Legs from text like
     "walk 4; L Bedford Av > 14 St-Union Sq; transfer 4; 4/5 14 St-Union Sq > Grand Central-42 St".
 
     Steps are separated by ';' or new lines. A ride is "[LINES] FROM > TO"
     (lines optional). Anything else is "LABEL MINUTES": "walk" is a walk,
     any other label (AirTrain, bus, wait...) is a fixed time.
+
+    Bus rides ("bus LINE: FROM > TO") can't be looked up offline, so text
+    can only keep the bus rides in `known` (the route's current legs), moved
+    around or reused; new ones are added with the bus ride screen.
     """
+    buses = {leg_to_text(l).lower(): dict(l) for l in known if "bus" in l}
     legs: List[Dict[str, Any]] = []
     steps = [s.strip() for s in re.split(r"[;\n]+", text or "") if s.strip()]
     if not steps:
         raise RouteConfigError("type at least one step")
     for n, step in enumerate(steps, 1):
         where = f"step {n} ({step!r})"
+        if _BUS_TEXT.match(step):
+            m = _BUS_TEXT.match(step)
+            key = f"bus {m.group(1)}: {m.group(2)} > {m.group(3)}".lower()
+            if key not in buses:
+                raise RouteConfigError(
+                    f"{where}: new bus rides can't be typed; add them with 'Add a bus ride' "
+                    "(typed text can keep or move bus rides already in the route)")
+            legs.append(dict(buses[key]))
+            continue
         if _ARROW.search(step):
             parts = _ARROW.split(step)
             if len(parts) != 2 or not parts[0] or not parts[1]:
@@ -235,6 +275,8 @@ def leg_to_text(d: Dict[str, Any]) -> str:
             s = st.by_id(str(d[key]))
             names.append(s.name if s else str(d[key]))
         return f"{'/'.join(lines)} {names[0]} > {names[1]}"
+    if "bus" in d:
+        return f"bus {_bus_name(d)}: {d.get('from_name') or d['from']} > {d.get('to_name') or d['to']}"
     return str(d)
 
 

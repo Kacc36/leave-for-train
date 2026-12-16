@@ -33,11 +33,12 @@ def _option_attrs(c: tc.Candidate | None) -> dict[str, Any]:
     if c is None:
         return {}
     d = tc.candidate_to_dict(c)
-    first = next(l for l in c.legs if l.kind == "ride")
+    first = next(l for l in c.legs if l.kind in ("ride", "bus"))
     return {
         "arrive": d["arrive"],
         "on_time": c.ok,
-        "first_train": first.label,
+        "first_train": first.label,          # a bus line if the route starts with a bus
+        "first_kind": first.kind,
         "first_train_from": first.board_name,
         "first_train_departs": first.start.isoformat(),
         "leg_chain": d["leg_chain"],

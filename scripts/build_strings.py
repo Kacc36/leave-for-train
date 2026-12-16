@@ -36,6 +36,28 @@ SHARED_STEPS = {
             "lines": "Pick some to limit the ride to those lines (e.g. only E, not F). Any of them may be used.",
         },
     },
+    "bus_key": {
+        "title": "MTA Bus Time API key",
+        "description": (
+            "Live bus times need a free MTA Bus Time API key. Get one at "
+            "https://register.developer.obanyc.com/ (it arrives by email), then paste it here. "
+            "It's saved in Home Assistant only, sent only to the MTA, and reused for your other routes.\n\n{problem}"
+        ),
+        "data": {"bustime_api_key": "API key"},
+    },
+    "bus_line": {
+        "title": "Bus ride: line",
+        "description": "Which bus? Type to search, e.g. B63 or M15-SBS.\n\n{problem}",
+        "data": {"line": "Bus line"},
+    },
+    "bus_stops": {
+        "title": "Bus ride: stops",
+        "description": (
+            "Where do you get on and off the {line}? Each stop is listed once per direction: "
+            "pick both from the same 'toward ...'.\n\n{problem}"
+        ),
+        "data": {"from": "Get on at", "to": "Get off at"},
+    },
     "type_route": {
         "title": "Type the route",
         "description": (
@@ -43,6 +65,8 @@ SHARED_STEPS = {
             "- a ride: `LINES FROM > TO`, lines optional, e.g. `L Bedford Av > 14 St-Union Sq`\n"
             "- anything else: `LABEL MINUTES`, e.g. `walk 4` or `bus 10`\n\n"
             "Example: `walk 6; A Jay St-MetroTech > Howard Beach-JFK Airport; AirTrain 20`\n\n"
+            "Bus rides show as `bus LINE: FROM > TO`. You can move or delete them here; "
+            "add new ones with **Add a bus ride**.\n\n"
             "This replaces all current steps.\n\n{problem}"
         ),
         "data": {"route": "Route"},
@@ -51,11 +75,15 @@ SHARED_STEPS = {
 MENU = {
     "add_walk": "Add a walk",
     "add_ride": "Add a subway ride",
-    "add_fixed": "Add a fixed time (AirTrain, bus, wait...)",
+    "add_bus": "Add a bus ride (live MTA Bus Time)",
+    "add_fixed": "Add a fixed time (AirTrain, shuttle, wait...)",
     "type_route": "Type the whole route instead",
 }
 ERRORS = {"entity_not_found": "That entity doesn't exist."}
-ABORT = {"invalid_route": "That route isn't valid: it needs at least one subway ride."}
+ABORT = {
+    "invalid_route": "That route isn't valid: it needs at least one subway or bus ride.",
+    "bustime_failed": "Couldn't load the bus stops from the MTA: {error}",
+}
 
 strings = {
     "config": {
@@ -99,7 +127,7 @@ strings = {
                 "menu_options": {
                     "edit_step": "Change, move or delete a step",
                     **MENU,
-                    "settings": "Buffer and helpers",
+                    "settings": "Settings: buffer, helpers, bus API key",
                     "save": "Save",
                 },
             },
@@ -112,9 +140,17 @@ strings = {
                 "menu_options": {k: v for k, v in MENU.items() if k != "type_route"},
             },
             "settings": {
-                "title": "Buffer and helpers",
-                "data": {"buffer_min": "Buffer: arrive this many minutes early", **HELPERS_DATA},
-                "data_description": HELPERS_DESC,
+                "title": "Settings",
+                "description": "Bus Time API key: {bus_key}.",
+                "data": {
+                    "buffer_min": "Buffer: arrive this many minutes early",
+                    **HELPERS_DATA,
+                    "bustime_api_key": "New Bus Time API key",
+                },
+                "data_description": {
+                    **HELPERS_DESC,
+                    "bustime_api_key": "Only for bus rides. Leave empty to keep the current key.",
+                },
             },
             **SHARED_STEPS,
         },

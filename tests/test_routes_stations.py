@@ -68,7 +68,7 @@ def test_bad_legs_explain_themselves(leg, msg):
 
 
 def test_route_needs_a_ride():
-    with pytest.raises(rc.RouteConfigError, match="at least one subway ride"):
+    with pytest.raises(rc.RouteConfigError, match="at least one subway or bus ride"):
         rc.route_from_dict({"name": "x", "legs": [{"walk": 5}]})
 
 

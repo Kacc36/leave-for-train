@@ -30,11 +30,18 @@ Settings → Devices & services → Add integration → **Leave for Train**:
      station list. The line is worked out from the two stations; pick lines
      only to narrow it (e.g. only the E where the F also stops). Direction is
      automatic.
-   - **Add a fixed time**: AirTrain, bus, anything without live data.
+   - **Add a bus ride (live MTA Bus Time)**: pick the line, then where you get
+     on and off (each stop is listed once per direction; pick both from the
+     same *toward ...*). The first time, it asks for your free
+     [MTA Bus Time API key](https://register.developer.obanyc.com/); later bus
+     rides, on any route, reuse it. See [Bus rides](#bus-rides).
+   - **Add a fixed time**: AirTrain, shuttle, anything without live data.
    - **Type the whole route instead**: one line, steps separated by `;`:
      `walk 6; A Jay St-MetroTech > Howard Beach-JFK Airport; AirTrain 20`.
      A ride is `LINES FROM > TO` (lines optional); anything else is
-     `LABEL MINUTES`.
+     `LABEL MINUTES`. Bus rides already in the route show as
+     `bus LINE: FROM > TO` and can be moved or deleted here; add new ones
+     with **Add a bus ride**.
    - **Remove the last step** if you make a mistake. **Finish** when done.
 
 Add as many routes as you like; each is its own device.
@@ -49,14 +56,31 @@ The route's **Configure** button opens the route editor:
 
 - **Change, move or delete a step**: pick a step, then change it, move it
   up/down, insert a new step before/after it, or delete it.
-- **Add a walk / ride / fixed time** at the end.
+- **Add a walk / subway ride / bus ride / fixed time** at the end.
 - **Type the whole route instead**: opens with the current route as text.
-- **Buffer and helpers**: clear a helper to switch to the built-in time box or
-  switch (it starts at the helper's current time).
+- **Settings**: buffer; clear a helper to switch to the built-in time box or
+  switch (it starts at the helper's current time); paste a new Bus Time API
+  key (leave the field empty to keep the current one).
 - **Save**. Nothing changes until you save.
 
 Set the arrive-by time any day on the route's device page (or put
 `time.leave_jfk_arrive_by` and `switch.leave_jfk_active` on a dashboard).
+
+## Bus rides
+
+Bus legs use the MTA Bus Time API: every bus on the line with its predicted
+arrival at each stop ahead, so a bus ride is timed like a train ride (the
+same bus's live time at your stop and at your stop to get off).
+
+- **API key.** Free, from <https://register.developer.obanyc.com/> (the MTA
+  emails it). It is stored in the route's config entry in Home Assistant, sent
+  only to the MTA, and never shown in sensors, attributes, errors or logs.
+- **One request per bus line per minute**, only while the route is active.
+- **How far ahead.** Bus Time only predicts for buses already on the road, so
+  the horizon is about the length of the line (often 30 to 60 minutes). Until
+  a bus that works is on the road, the route shows *no chain*.
+- **Unknown key or line:** status *no data* with the MTA's message in the
+  `errors` attribute (e.g. *API key is not authorized*).
 
 ## Entities (route named JFK)
 
