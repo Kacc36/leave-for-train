@@ -3,45 +3,43 @@
     "step": {
       "user": {
         "title": "New route",
-        "description": "Name the route (e.g. JFK). Its sensors will be named after it, e.g. sensor.leave_jfk_time.",
+        "description": "Name the route (e.g. JFK); its sensors are named after it, e.g. sensor.leave_jfk_time. The route gets its own Arrive by time and Active switch, which you can change any time.",
         "data": {
           "name": "Route name",
-          "arrive_by_entity": "Arrive-by time (helper)",
-          "active_entity": "On/off switch (optional)",
+          "arrive_by_time": "Arrive by",
           "buffer_min": "Buffer: arrive this many minutes early"
         },
         "data_description": {
-          "arrive_by_entity": "A Date and/or time helper holding when you must be there. Time-only = today (or tomorrow if that time has passed).",
-          "active_entity": "A Toggle helper. While it's off, nothing is fetched from the MTA."
-        }
-      },
-      "reconfigure": {
-        "title": "Rebuild route",
-        "description": "Change the basics, then edit the steps: remove steps from the end and add new ones.",
-        "data": {
-          "name": "Route name",
-          "arrive_by_entity": "Arrive-by time (helper)",
-          "active_entity": "On/off switch (optional)",
-          "buffer_min": "Buffer: arrive this many minutes early"
+          "arrive_by_time": "When you must be there. Change it later on the route's device page or a dashboard."
         },
-        "data_description": {
-          "arrive_by_entity": "A Date and/or time helper holding when you must be there. Time-only = today (or tomorrow if that time has passed).",
-          "active_entity": "A Toggle helper. While it's off, nothing is fetched from the MTA."
+        "sections": {
+          "own_helpers": {
+            "name": "Advanced: use helpers you already have",
+            "data": {
+              "arrive_by_entity": "Arrive-by helper (instead of the built-in time)",
+              "active_entity": "On/off helper (instead of the built-in switch)"
+            },
+            "data_description": {
+              "arrive_by_entity": "Optional. A Date and/or time helper you already have. Leave empty to use the route's own Arrive by time.",
+              "active_entity": "Optional. A Toggle helper you already have. Leave empty to use the route's own Active switch."
+            }
+          }
         }
       },
       "legs": {
-        "title": "Route steps: {name}",
+        "title": "Route steps",
         "description": "From your door to the destination, in order:\n\n{legs}",
         "menu_options": {
           "add_walk": "Add a walk",
           "add_ride": "Add a subway ride",
           "add_fixed": "Add a fixed time (AirTrain, bus, wait...)",
+          "type_route": "Type the whole route instead",
           "remove_last": "Remove the last step",
           "finish": "Finish"
         }
       },
       "add_walk": {
-        "title": "Add a walk",
+        "title": "Walk",
         "data": {
           "minutes": "Minutes",
           "label": "Label"
@@ -51,7 +49,7 @@
         }
       },
       "add_fixed": {
-        "title": "Add a fixed time",
+        "title": "Fixed time",
         "description": "Anything without live data: AirTrain, shuttle bus, security...",
         "data": {
           "label": "Label",
@@ -59,63 +57,132 @@
         }
       },
       "add_ride": {
-        "title": "Add a subway ride",
-        "description": "Which line(s) can you take for this ride? Pick several if any of them works (e.g. N and W). The first one that gets you there is used.",
-        "data": {
-          "lines": "Lines"
-        }
-      },
-      "ride_stations": {
-        "title": "{lines} train: where from and to?",
-        "description": "Only stations on {lines} are listed. Direction is worked out automatically from live data.",
+        "title": "Subway ride",
+        "description": "Where do you get on and off? Direction is worked out from live data.\n\n{problem}",
         "data": {
           "from": "Get on at",
-          "to": "Get off at"
-        }
-      }
-    },
-    "error": {
-      "entity_not_found": "That entity doesn't exist. Create the helper first (Settings > Devices & services > Helpers).",
-      "pick_a_line": "Pick at least one line.",
-      "same_station": "Get on and get off must be different stations."
-    },
-    "abort": {
-      "already_configured": "A route with this name already exists.",
-      "invalid_route": "That route isn't valid: it needs at least one subway ride.",
-      "reconfigure_successful": "Route updated."
-    }
-  },
-  "options": {
-    "step": {
-      "init": {
-        "title": "Adjust route",
-        "description": "Steps:\n\n{legs}\n\nTo change stations or add/remove steps, use Reconfigure instead.",
-        "data": {
-          "arrive_by_entity": "Arrive-by time (helper)",
-          "active_entity": "On/off switch (optional)",
-          "buffer_min": "Buffer: arrive this many minutes early",
-          "minutes_1": "Step 1: minutes",
-          "minutes_2": "Step 2: minutes",
-          "minutes_3": "Step 3: minutes",
-          "minutes_4": "Step 4: minutes",
-          "minutes_5": "Step 5: minutes",
-          "minutes_6": "Step 6: minutes",
-          "minutes_7": "Step 7: minutes",
-          "minutes_8": "Step 8: minutes",
-          "minutes_9": "Step 9: minutes",
-          "minutes_10": "Step 10: minutes",
-          "minutes_11": "Step 11: minutes",
-          "minutes_12": "Step 12: minutes"
+          "to": "Get off at",
+          "lines": "Lines (optional)"
         },
         "data_description": {
-          "arrive_by_entity": "A Date and/or time helper holding when you must be there. Time-only = today (or tomorrow if that time has passed).",
-          "active_entity": "A Toggle helper. While it's off, nothing is fetched from the MTA."
+          "from": "Type to search, e.g. 'Bedford Av'. Lines are optional: leave empty and the lines that stop at both stations are used.",
+          "lines": "Pick some to limit the ride to those lines (e.g. only E, not F). Any of them may be used."
+        }
+      },
+      "type_route": {
+        "title": "Type the route",
+        "description": "Steps in order, separated by ; or new lines:\n- a ride: `LINES FROM > TO`, lines optional, e.g. `L Bedford Av > 14 St-Union Sq`\n- anything else: `LABEL MINUTES`, e.g. `walk 4` or `bus 10`\n\nExample: `walk 6; A Jay St-MetroTech > Howard Beach-JFK Airport; AirTrain 20`\n\nThis replaces all current steps.\n\n{problem}",
+        "data": {
+          "route": "Route"
         }
       }
     },
     "error": {
       "entity_not_found": "That entity doesn't exist."
+    },
+    "abort": {
+      "invalid_route": "That route isn't valid: it needs at least one subway ride.",
+      "already_configured": "A route with this name already exists."
     }
   },
-  "selector": {}
+  "options": {
+    "step": {
+      "steps": {
+        "title": "Edit route",
+        "description": "Steps, in order:\n\n{legs}\n\nChanges are kept when you choose **Save**.",
+        "menu_options": {
+          "edit_step": "Change, move or delete a step",
+          "add_walk": "Add a walk",
+          "add_ride": "Add a subway ride",
+          "add_fixed": "Add a fixed time (AirTrain, bus, wait...)",
+          "type_route": "Type the whole route instead",
+          "settings": "Buffer and helpers",
+          "save": "Save"
+        }
+      },
+      "edit_step": {
+        "title": "Change a step",
+        "data": {
+          "step": "Step",
+          "action": "What to do"
+        }
+      },
+      "insert": {
+        "title": "Insert a step",
+        "menu_options": {
+          "add_walk": "Add a walk",
+          "add_ride": "Add a subway ride",
+          "add_fixed": "Add a fixed time (AirTrain, bus, wait...)"
+        }
+      },
+      "settings": {
+        "title": "Buffer and helpers",
+        "data": {
+          "buffer_min": "Buffer: arrive this many minutes early",
+          "arrive_by_entity": "Arrive-by helper (instead of the built-in time)",
+          "active_entity": "On/off helper (instead of the built-in switch)"
+        },
+        "data_description": {
+          "arrive_by_entity": "Optional. A Date and/or time helper you already have. Leave empty to use the route's own Arrive by time.",
+          "active_entity": "Optional. A Toggle helper you already have. Leave empty to use the route's own Active switch."
+        }
+      },
+      "add_walk": {
+        "title": "Walk",
+        "data": {
+          "minutes": "Minutes",
+          "label": "Label"
+        },
+        "data_description": {
+          "label": "Shown in the step list, e.g. walk or transfer."
+        }
+      },
+      "add_fixed": {
+        "title": "Fixed time",
+        "description": "Anything without live data: AirTrain, shuttle bus, security...",
+        "data": {
+          "label": "Label",
+          "minutes": "Minutes"
+        }
+      },
+      "add_ride": {
+        "title": "Subway ride",
+        "description": "Where do you get on and off? Direction is worked out from live data.\n\n{problem}",
+        "data": {
+          "from": "Get on at",
+          "to": "Get off at",
+          "lines": "Lines (optional)"
+        },
+        "data_description": {
+          "from": "Type to search, e.g. 'Bedford Av'. Lines are optional: leave empty and the lines that stop at both stations are used.",
+          "lines": "Pick some to limit the ride to those lines (e.g. only E, not F). Any of them may be used."
+        }
+      },
+      "type_route": {
+        "title": "Type the route",
+        "description": "Steps in order, separated by ; or new lines:\n- a ride: `LINES FROM > TO`, lines optional, e.g. `L Bedford Av > 14 St-Union Sq`\n- anything else: `LABEL MINUTES`, e.g. `walk 4` or `bus 10`\n\nExample: `walk 6; A Jay St-MetroTech > Howard Beach-JFK Airport; AirTrain 20`\n\nThis replaces all current steps.\n\n{problem}",
+        "data": {
+          "route": "Route"
+        }
+      }
+    },
+    "error": {
+      "entity_not_found": "That entity doesn't exist."
+    },
+    "abort": {
+      "invalid_route": "That route isn't valid: it needs at least one subway ride."
+    }
+  },
+  "selector": {
+    "step_action": {
+      "options": {
+        "edit": "Change it",
+        "move_up": "Move up",
+        "move_down": "Move down",
+        "insert_before": "Insert a new step before it",
+        "insert_after": "Insert a new step after it",
+        "delete": "Delete it"
+      }
+    }
+  }
 }

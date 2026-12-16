@@ -45,14 +45,14 @@ def simple(stop, t):
     return (stop, t, t)
 
 
-# Test route: walk 7 -> A/C X01 -> X02 -> walk 7 -> L Y01 -> Y02 -> bus 25, buffer 15
+# Test route: walk 5 -> A/C X01 -> X02 -> walk 6 -> L Y01 -> Y02 -> bus 20, buffer 20
 ROUTE = tc.Route("Test", (
-    tc.Fixed(7),
+    tc.Fixed(5),
     tc.Ride(("A", "C"), "X01", "X02", "Home St", "Change St"),
-    tc.Fixed(7, "walk"),
+    tc.Fixed(6, "walk"),
     tc.Ride(("L",), "Y01", "Y02", "Change Sq", "Airport"),
-    tc.Fixed(25, "bus"),
-), buffer_min=15)
+    tc.Fixed(20, "bus"),
+), buffer_min=20)
 FIRST, SECOND = tc.FEED_FOR_ROUTE_ID["A"], tc.FEED_FOR_ROUTE_ID["L"]
 
 NW = [("A", f"n{i}", [simple("X01S", at(19, 37 + 5 * i)), simple("X02S", at(19, 44 + 5 * i))])
@@ -72,16 +72,16 @@ def ride_legs(c):
 
 
 def test_normal_chain_picks_latest_good_leave():
-    # deadline 20:45 -> Airport <= 20:20 -> e3 (19:58 -> 20:20). n2: 19:47 -> 19:54, +7 = 20:01? no:
-    # n1: X01 19:42, X02 19:49, ready 19:56 -> e3 19:58 -> 20:20 -> 20:45 OK; leave 19:35
-    # n2: X01 19:47, X02 19:54, ready 20:01 -> e4 20:04 -> 20:26 -> 20:51 late
+    # deadline 20:40 -> Airport <= 20:20 -> e3 (19:58 -> 20:20)
+    # n1: X01 19:42, X02 19:49, ready 19:55 -> e3 19:58 -> 20:20 -> 20:40 OK; leave 19:37
+    # n2: X01 19:47, X02 19:54, ready 20:00 -> e4 20:04 -> 20:26 -> 20:46 late
     p = run()
     assert p.status == "OK" and not p.stale
     rides = ride_legs(p.chosen)
     assert [r.trip_id for r in rides] == ["n1", "e3"]
-    assert p.chosen.leave == at(19, 35) and p.chosen.arrive == at(20, 45)
-    assert p.countdown_min == 35
-    assert p.next_option.leave == at(19, 40) and not p.next_option.ok
+    assert p.chosen.leave == at(19, 37) and p.chosen.arrive == at(20, 40)
+    assert p.countdown_min == 37
+    assert p.next_option.leave == at(19, 42) and not p.next_option.ok
     assert p.feed_age_s == {"ace": 0, "l": 0}
 
 
@@ -92,8 +92,8 @@ def test_leg_results_are_timed_end_to_end():
                      ("fixed", "bus")]
     assert c.legs[0].start == c.leave and c.legs[0].end == at(19, 42)
     assert c.legs[-1].end == c.arrive
-    assert tc.leg_chain(c) == ("walk 7 -> A Home St 19:42 -> Change St 19:49 -> walk 7 -> "
-                               "L Change Sq 19:58 -> Airport 20:20 -> bus 25")
+    assert tc.leg_chain(c) == ("walk 5 -> A Home St 19:42 -> Change St 19:49 -> walk 6 -> "
+                               "L Change Sq 19:58 -> Airport 20:20 -> bus 20")
 
 
 def test_missed_connection_when_first_train_delayed():
@@ -109,7 +109,7 @@ def test_delay_on_later_leg_moves_arrival():
     e = list(E)
     e[3] = ("L", "e3", [simple("Y01N", at(19, 58)), simple("Y02N", at(20, 27))])
     p = run(e=e)
-    assert ride_legs(p.chosen)[0].trip_id == "n0" and p.chosen.arrive == at(20, 39)
+    assert ride_legs(p.chosen)[0].trip_id == "n0" and p.chosen.arrive == at(20, 34)
 
 
 def test_late_shows_earliest_arrival():
@@ -159,14 +159,14 @@ def test_arrival_departure_fallback():
 
 
 def test_countdown_crossing_zero_flips():
-    p = run(now=at(19, 35, 30))      # n1's leave (19:35) has passed
+    p = run(now=at(19, 37, 30))      # n1's leave (19:37) has passed
     assert ride_legs(p.chosen)[0].trip_id != "n1" and p.countdown_min >= 0
-    p0 = run(now=at(19, 35))
+    p0 = run(now=at(19, 37))
     assert ride_legs(p0.chosen)[0].trip_id == "n1" and p0.countdown_min == 0
 
 
 def test_countdown_floors():
-    assert run(now=at(19, 0, 59)).countdown_min == 34
+    assert run(now=at(19, 0, 59)).countdown_min == 36
 
 
 def test_arrive_by_after_midnight():

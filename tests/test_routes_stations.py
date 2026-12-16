@@ -93,3 +93,51 @@ def test_cli_list_and_search(capsys):
     assert "jfk: JFK" in out and "H03" in out
     with pytest.raises(SystemExit):
         leave.main(["--config", str(ROOT / "routes.example.json"), "--route", "jfk", "--by", "9am"])
+
+
+# --- typed routes and rides from station names ---------------------------
+
+def test_ride_lines_worked_out_from_stations():
+    assert rc.resolve_ride("Jay St-MetroTech", "Howard Beach") == \
+        {"ride": ["A"], "from": "A41", "to": "H03"}
+    assert rc.resolve_ride("Bedford Av", "14 St-Union Sq")["ride"] == ["L"]
+
+
+def test_ride_needs_lines_when_several_trains_fit():
+    with pytest.raises(rc.RouteConfigError, match="pick the line"):
+        rc.resolve_ride("Times Sq-42 St", "Grand Central-42 St")
+    assert rc.resolve_ride("Times Sq-42 St", "Grand Central-42 St", ["7"])["ride"] == ["7"]
+
+
+def test_ride_with_no_common_line():
+    with pytest.raises(rc.RouteConfigError, match="no single line"):
+        rc.resolve_ride("Bedford Av", "Howard Beach")
+
+
+def test_parse_route_text_round_trip():
+    text = "walk 6; A Jay St-MetroTech > Howard Beach-JFK Airport; AirTrain 20"
+    legs = rc.parse_route_text(text)
+    assert legs == [{"walk": 6}, {"ride": ["A"], "from": "A41", "to": "H03"},
+                    {"fixed": 20, "label": "AirTrain"}]
+    assert rc.route_to_text(legs) == text
+    assert rc.parse_route_text(rc.route_to_text(legs)) == legs
+
+
+def test_parse_route_text_forms():
+    legs = rc.parse_route_text("walk 4 min\nL Bedford Av -> 14 St-Union Sq\ntransfer 3.5\n"
+                               "7 Av > Jay St-MetroTech")
+    assert legs[0] == {"walk": 4}
+    assert legs[1]["ride"] == ["L"]
+    assert legs[2] == {"fixed": 3.5, "label": "transfer"}
+    assert legs[3]["from"] == "F24"        # "7 Av" is a station here, not the 7 train
+
+
+@pytest.mark.parametrize("text, match", [
+    ("", "at least one"),
+    ("hello", "expected"),
+    ("walk 999", "0-240"),
+    ("Nowhere St > Bedford Av", "Nowhere"),
+])
+def test_parse_route_text_errors(text, match):
+    with pytest.raises(rc.RouteConfigError, match=match):
+        rc.parse_route_text(text)

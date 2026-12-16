@@ -4,7 +4,7 @@ from __future__ import annotations
 import asyncio
 import logging
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import datetime, time
 from typing import Optional
 
 from yarl import URL
@@ -25,6 +25,7 @@ from . import transit_chain as tc
 from .const import (
     CONF_ACTIVE_ENTITY,
     CONF_ARRIVE_BY_ENTITY,
+    CONF_ARRIVE_BY_TIME,
     DOMAIN,
     STATUS_IDLE,
     STATUS_NO_TIME,
@@ -52,6 +53,15 @@ def arrive_by_from_state(state: Optional[State], now: datetime) -> Optional[date
     return None
 
 
+def parse_time(value: object) -> Optional[time]:
+    if isinstance(value, time):
+        return value
+    try:
+        return time.fromisoformat(str(value)) if value else None
+    except ValueError:
+        return None
+
+
 class RouteCoordinator(DataUpdateCoordinator[RouteData]):
     """Refreshes at second 0 of every minute, and when a helper changes."""
 
@@ -64,17 +74,47 @@ class RouteCoordinator(DataUpdateCoordinator[RouteData]):
             hass, _LOGGER, config_entry=entry, name=f"{DOMAIN} {self.route.name}",
             update_interval=None,  # driven by the minute tick below
         )
-        self.arrive_by_entity: str = cfg[CONF_ARRIVE_BY_ENTITY]
+        # Your own helpers, if picked; otherwise the route's built-in
+        # "Arrive by" time box and "Active" switch (see time.py, switch.py).
+        self.arrive_by_entity: Optional[str] = cfg.get(CONF_ARRIVE_BY_ENTITY) or None
         self.active_entity: Optional[str] = cfg.get(CONF_ACTIVE_ENTITY) or None
+        self.own_time: Optional[time] = parse_time(cfg.get(CONF_ARRIVE_BY_TIME))
+        self.own_active: bool = True
         self._session = async_get_clientsession(hass)
 
     @callback
     def async_start(self) -> None:
         entry = self.config_entry
         entry.async_on_unload(async_track_time_change(self.hass, self._tick, second=0))
-        watched = [self.arrive_by_entity] + ([self.active_entity] if self.active_entity else [])
-        entry.async_on_unload(
-            async_track_state_change_event(self.hass, watched, self._helper_changed))
+        watched = [e for e in (self.arrive_by_entity, self.active_entity) if e]
+        if watched:
+            entry.async_on_unload(
+                async_track_state_change_event(self.hass, watched, self._helper_changed))
+
+    @property
+    def uses_own_time(self) -> bool:
+        return self.arrive_by_entity is None
+
+    @property
+    def uses_own_switch(self) -> bool:
+        return self.active_entity is None
+
+    async def async_set_own_time(self, value: Optional[time], refresh: bool = True) -> None:
+        self.own_time = value
+        if refresh:
+            await self.async_refresh()
+
+    async def async_set_own_active(self, value: bool, refresh: bool = True) -> None:
+        self.own_active = value
+        if refresh:
+            await self.async_refresh()
+
+    def _arrive_by(self, now: datetime) -> Optional[datetime]:
+        if self.arrive_by_entity:
+            return arrive_by_from_state(self.hass.states.get(self.arrive_by_entity), now)
+        if self.own_time is None:
+            return None
+        return tc.resolve_arrive_by(f"{self.own_time.hour:02d}:{self.own_time.minute:02d}", now)
 
     async def _tick(self, _now: datetime) -> None:
         await self.async_refresh()
@@ -95,9 +135,10 @@ class RouteCoordinator(DataUpdateCoordinator[RouteData]):
             active = self.hass.states.get(self.active_entity)
             if active is None or active.state != STATE_ON:
                 return RouteData(STATUS_IDLE)
+        elif not self.own_active:
+            return RouteData(STATUS_IDLE)
 
-        arrive_by = arrive_by_from_state(self.hass.states.get(self.arrive_by_entity),
-                                         dt_util.now())
+        arrive_by = self._arrive_by(dt_util.now())
         if arrive_by is None:
             return RouteData(STATUS_NO_TIME)
 

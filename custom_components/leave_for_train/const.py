@@ -8,6 +8,7 @@ DOMAIN = "leave_for_train"
 CONF_NAME = "name"
 CONF_ARRIVE_BY_ENTITY = "arrive_by_entity"
 CONF_ACTIVE_ENTITY = "active_entity"
+CONF_ARRIVE_BY_TIME = "arrive_by_time"   # starting value of the built-in time box
 CONF_BUFFER = "buffer_min"
 CONF_LEGS = "legs"
 
@@ -25,9 +26,21 @@ def minutes_key(i: int) -> str:
     return f"minutes_{i + 1}"
 
 
+# Keys the Configure screen saves. When options hold "legs", they replace the
+# setup data wholesale (the step editor); minutes_N keys are from 0.1.0.
+EDITABLE_KEYS = (CONF_ARRIVE_BY_ENTITY, CONF_ACTIVE_ENTITY, CONF_BUFFER, CONF_LEGS)
+
+
 def effective_config(data: Mapping[str, Any], options: Mapping[str, Any]) -> dict[str, Any]:
-    """Route config = setup data with the Configure (options) tweaks applied."""
+    """Route config = setup data with the Configure (options) changes applied."""
     cfg = dict(data)
+    if options.get(CONF_LEGS):
+        for key in EDITABLE_KEYS:
+            cfg[key] = options.get(key)
+        if options.get(CONF_ARRIVE_BY_TIME):
+            cfg[CONF_ARRIVE_BY_TIME] = options[CONF_ARRIVE_BY_TIME]
+        cfg[CONF_LEGS] = [dict(l) for l in options[CONF_LEGS]]
+        return cfg
     for key in (CONF_ARRIVE_BY_ENTITY, CONF_ACTIVE_ENTITY, CONF_BUFFER):
         if key in options:
             cfg[key] = options[key]

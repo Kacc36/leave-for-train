@@ -19,7 +19,8 @@ Leg types:
 """
 from __future__ import annotations
 
-from typing import Any, Dict, List
+import re
+from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 try:  # inside the HA integration package
     from . import stations as st
@@ -95,3 +96,147 @@ def describe_leg(d: Dict[str, Any]) -> str:
             names.append(s.name if s else str(d[key]))
         return f"{'/'.join(lines)} train {names[0]} -> {names[1]}"
     return str(d)
+
+
+# --- rides from two station names, and routes typed as one line of text --
+
+def _candidates(text: str, lines: Sequence[str] = ()) -> List[st.Station]:
+    """Every platform that `text` could mean (stop ID, exact name, or part of a name)."""
+    hit = st.by_id(text.strip())
+    if hit:
+        return [hit]
+    want = st._norm(text)
+    pool = st.for_lines(lines) if lines else list(st.all_stations())
+    exact = [s for s in pool if st._norm(s.name) == want]
+    if exact:
+        return exact
+    return [s for s in pool if want and want in st._norm(s.name)]
+
+
+def _clean_lines(lines: Any) -> Tuple[str, ...]:
+    if not lines:
+        return ()
+    if isinstance(lines, str):
+        lines = lines.replace("/", " ").split()
+    return tuple(str(x).strip().upper() for x in lines if str(x).strip())
+
+
+def resolve_ride(from_text: str, to_text: str, lines: Any = None) -> Dict[str, Any]:
+    """A ride leg dict from two stations (names or stop IDs) and optional lines.
+
+    With no lines given, uses the lines that stop at both stations, so
+    "Bedford Av" -> "14 St-Union Sq" becomes an L ride.
+    """
+    lines = _clean_lines(lines)
+    bad = [x for x in lines if x not in tc.LINES]
+    if bad:
+        raise RouteConfigError(f"unknown line(s) {' '.join(bad)}; choose from {' '.join(tc.LINES)}")
+    if lines:
+        try:
+            a, b = st.find(from_text, lines), st.find(to_text, lines)
+        except st.StationLookupError as e:
+            raise RouteConfigError(str(e)) from e
+        if a.stop_id == b.stop_id:
+            raise RouteConfigError("'from' and 'to' are the same station")
+        use = [x for x in lines if x in a.lines and x in b.lines] or list(lines)
+        return {"ride": use, "from": a.stop_id, "to": b.stop_id}
+
+    froms, tos = _candidates(from_text), _candidates(to_text)
+    for text, found in ((from_text, froms), (to_text, tos)):
+        if not found:
+            try:
+                st.find(text)          # raises with "did you mean" suggestions
+            except st.StationLookupError as e:
+                raise RouteConfigError(str(e)) from e
+    pairs = []
+    for a in froms:
+        for b in tos:
+            common = [x for x in a.lines if x in b.lines]
+            if a.stop_id != b.stop_id and common:
+                pairs.append((a, b, common))
+    if not pairs:
+        raise RouteConfigError(
+            f"no single line runs from {from_text!r} to {to_text!r}: "
+            "split it into two rides with a walk/transfer between")
+    if len(pairs) > 1:
+        choices = "; ".join(f"{'/'.join(c)} ({a.name} -> {b.name})" for a, b, c in pairs[:6])
+        raise RouteConfigError(
+            f"{from_text!r} -> {to_text!r} could be several trains; pick the line(s): {choices}")
+    a, b, common = pairs[0]
+    return {"ride": common, "from": a.stop_id, "to": b.stop_id}
+
+
+_ARROW = re.compile(r"\s*(?:->|→|>)\s*")
+_TIMED = re.compile(r"^(.*?)\s*(\d+(?:\.\d+)?)\s*(?:m|min|mins|minutes?)?\.?$", re.I)
+
+
+def _num(v: str) -> Any:
+    f = float(v)
+    return int(f) if f.is_integer() else f
+
+
+def parse_route_text(text: str) -> List[Dict[str, Any]]:
+    """Legs from text like
+    "walk 4; L Bedford Av > 14 St-Union Sq; transfer 4; 4/5 14 St-Union Sq > Grand Central-42 St".
+
+    Steps are separated by ';' or new lines. A ride is "[LINES] FROM > TO"
+    (lines optional). Anything else is "LABEL MINUTES": "walk" is a walk,
+    any other label (AirTrain, bus, wait...) is a fixed time.
+    """
+    legs: List[Dict[str, Any]] = []
+    steps = [s.strip() for s in re.split(r"[;\n]+", text or "") if s.strip()]
+    if not steps:
+        raise RouteConfigError("type at least one step")
+    for n, step in enumerate(steps, 1):
+        where = f"step {n} ({step!r})"
+        if _ARROW.search(step):
+            parts = _ARROW.split(step)
+            if len(parts) != 2 or not parts[0] or not parts[1]:
+                raise RouteConfigError(f"{where}: a ride is 'LINES FROM > TO'")
+            left, to_text = parts
+            first, _, rest = left.partition(" ")
+            maybe = _clean_lines(first)
+            tries = []
+            if rest and maybe and all(x in tc.LINES for x in maybe):
+                tries.append((rest, maybe))
+            tries.append((left, None))
+            err: Optional[RouteConfigError] = None
+            for from_text, lines in tries:
+                try:
+                    legs.append(resolve_ride(from_text, to_text, lines))
+                    err = None
+                    break
+                except RouteConfigError as e:
+                    err = err or e
+            if err:
+                raise RouteConfigError(f"{where}: {err}")
+            continue
+        m = _TIMED.match(step)
+        if not m:
+            raise RouteConfigError(f"{where}: expected 'LINES FROM > TO' or 'LABEL MINUTES'")
+        label, minutes = m.group(1).strip(), _num(m.group(2))
+        _minutes(minutes, where)
+        if not label or label.lower() == "walk":
+            legs.append({"walk": minutes})
+        else:
+            legs.append({"fixed": minutes, "label": label})
+    return legs
+
+
+def leg_to_text(d: Dict[str, Any]) -> str:
+    if "walk" in d:
+        return f"{d.get('label') or 'walk'} {d['walk']:g}"
+    if "fixed" in d:
+        return f"{d.get('label') or 'wait'} {d['fixed']:g}"
+    if "ride" in d:
+        lines = _clean_lines(d["ride"])
+        names = []
+        for key in ("from", "to"):
+            s = st.by_id(str(d[key]))
+            names.append(s.name if s else str(d[key]))
+        return f"{'/'.join(lines)} {names[0]} > {names[1]}"
+    return str(d)
+
+
+def route_to_text(legs: List[Dict[str, Any]]) -> str:
+    return "; ".join(leg_to_text(l) for l in legs)

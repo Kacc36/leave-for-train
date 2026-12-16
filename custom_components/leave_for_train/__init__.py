@@ -11,7 +11,7 @@ from . import stations as st
 from .const import CONF_LEGS
 from .coordinator import RouteCoordinator
 
-PLATFORMS = [Platform.SENSOR, Platform.BINARY_SENSOR]
+PLATFORMS = [Platform.SENSOR, Platform.BINARY_SENSOR, Platform.SWITCH, Platform.TIME]
 
 type LeaveForTrainConfigEntry = ConfigEntry[RouteCoordinator]
 

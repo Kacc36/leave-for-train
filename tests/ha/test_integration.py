@@ -6,9 +6,11 @@ from google.transit import gtfs_realtime_pb2 as rt
 from pytest_homeassistant_custom_component.common import (
     MockConfigEntry,
     async_fire_time_changed,
+    mock_restore_cache,
 )
 
 from homeassistant import config_entries
+from homeassistant.core import State
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.setup import async_setup_component
 
@@ -172,31 +174,37 @@ async def test_unload_stops_polling(hass, helpers, feeds, freezer):
     assert feeds.call_count == calls
 
 
+BUILTIN_DATA = {k: v for k, v in ROUTE_DATA.items()
+                if k not in ("arrive_by_entity", "active_entity")} | {"arrive_by_time": "21:00:00"}
+
+
+def leave_at(hass):
+    return datetime.fromisoformat(state(hass, "sensor.leave_jfk_time").state)
+
+
 async def test_build_route_in_setup_screens(hass, helpers):
     flow = hass.config_entries.flow
     r = await flow.async_init(DOMAIN, context={"source": config_entries.SOURCE_USER})
     assert r["type"] is FlowResultType.FORM and r["step_id"] == "user"
     bad = await flow.async_configure(r["flow_id"], {
-        "name": "JFK", "arrive_by_entity": "input_datetime.nope", "buffer_min": 15})
+        "name": "JFK", "arrive_by_time": "21:00:00", "buffer_min": 15,
+        "own_helpers": {"arrive_by_entity": "input_datetime.nope"}})
     assert bad["errors"] == {"arrive_by_entity": "entity_not_found"}
     r = await flow.async_configure(r["flow_id"], {
-        "name": "JFK", "arrive_by_entity": "input_datetime.arrive_by",
-        "active_entity": "input_boolean.board_on", "buffer_min": 15})
-    assert r["type"] is FlowResultType.MENU
+        "name": "JFK", "arrive_by_time": "21:00:00", "buffer_min": 15})
+    assert r["type"] is FlowResultType.MENU and r["step_id"] == "legs"
     assert "finish" not in r["menu_options"]          # no ride yet
 
     r = await flow.async_configure(r["flow_id"], {"next_step_id": "add_walk"})
     r = await flow.async_configure(r["flow_id"], {"minutes": 6, "label": "walk"})
     r = await flow.async_configure(r["flow_id"], {"next_step_id": "add_ride"})
-    r = await flow.async_configure(r["flow_id"], {"lines": ["A"]})
-    assert r["step_id"] == "ride_stations"
-    opts = {o["value"]: o["label"] for o in
-            r["data_schema"].schema["from"].config["options"]}
-    assert "A41" in opts and "R29" not in opts        # only A stations listed
-    assert opts["H03"] == "Howard Beach-JFK Airport (A) - Queens"
+    assert r["step_id"] == "add_ride"
+    opts = {o["value"]: o["label"] for o in r["data_schema"].schema["from"].config["options"]}
+    assert len(opts) > 400 and opts["H03"] == "Howard Beach-JFK Airport (A) - Queens"
     same = await flow.async_configure(r["flow_id"], {"from": "A41", "to": "A41"})
-    assert same["errors"] == {"to": "same_station"}
-    r = await flow.async_configure(r["flow_id"], {"from": "A41", "to": "H03"})
+    assert same["step_id"] == "add_ride" and same["description_placeholders"]["problem"]
+    # Typed names work too, and the line (A) is worked out from the stations.
+    r = await flow.async_configure(r["flow_id"], {"from": "Jay St-MetroTech", "to": "Howard Beach"})
     assert "finish" in r["menu_options"]
     assert "2. A train Jay St-MetroTech -> Howard Beach-JFK Airport" in \
         r["description_placeholders"]["legs"]
@@ -209,46 +217,147 @@ async def test_build_route_in_setup_screens(hass, helpers):
     assert r["type"] is FlowResultType.CREATE_ENTRY
     assert r["title"] == "JFK"
     assert r["data"]["legs"] == ROUTE_DATA["legs"]
+    assert r["data"]["arrive_by_entity"] is None and r["data"]["arrive_by_time"] == "21:00:00"
 
     again = await flow.async_init(DOMAIN, context={"source": config_entries.SOURCE_USER})
     dup = await flow.async_configure(again["flow_id"], {
-        "name": "jfk", "arrive_by_entity": "input_datetime.arrive_by", "buffer_min": 0})
+        "name": "jfk", "arrive_by_time": "09:00:00", "buffer_min": 0})
     assert dup["type"] is FlowResultType.ABORT and dup["reason"] == "already_configured"
 
 
-async def test_configure_changes_minutes(hass, helpers, feeds, freezer):
+async def test_type_route_in_setup(hass):
+    flow = hass.config_entries.flow
+    r = await flow.async_init(DOMAIN, context={"source": config_entries.SOURCE_USER})
+    r = await flow.async_configure(r["flow_id"], {
+        "name": "JFK", "arrive_by_time": "21:00:00", "buffer_min": 15})
+    r = await flow.async_configure(r["flow_id"], {"next_step_id": "type_route"})
+    bad = await flow.async_configure(r["flow_id"], {"route": "walk 6; Nowhere St > Howard Beach"})
+    assert bad["step_id"] == "type_route" and "Nowhere" in bad["description_placeholders"]["problem"]
+    r = await flow.async_configure(r["flow_id"], {
+        "route": "walk 6\nA Jay St-MetroTech > Howard Beach-JFK Airport\nAirTrain 20"})
+    assert r["step_id"] == "legs"
+    r = await flow.async_configure(r["flow_id"], {"next_step_id": "finish"})
+    assert r["data"]["legs"] == ROUTE_DATA["legs"]
+
+
+async def test_builtin_time_and_switch(hass, feeds, freezer):
+    freezer.move_to(NOW)
+    await setup_entry(hass, data=BUILTIN_DATA)
+    assert state(hass, "time.leave_jfk_arrive_by").state == "21:00:00"
+    assert state(hass, "switch.leave_jfk_active").state == "on"
+    assert state(hass, "sensor.leave_jfk_status").state == "ok"
+    assert leave_at(hass) == at(19, 44)
+
+    await hass.services.async_call("time", "set_value", {
+        "entity_id": "time.leave_jfk_arrive_by", "time": "20:00:00"}, blocking=True)
+    await hass.async_block_till_done()
+    assert state(hass, "time.leave_jfk_arrive_by").state == "20:00:00"
+    assert state(hass, "sensor.leave_jfk_status").state == "late_risk"
+
+    await hass.services.async_call("switch", "turn_off", {
+        "entity_id": "switch.leave_jfk_active"}, blocking=True)
+    await hass.async_block_till_done()
+    assert state(hass, "sensor.leave_jfk_status").state == "idle"
+    calls = feeds.call_count
+    await advance(hass, freezer, NOW + timedelta(minutes=1))
+    assert feeds.call_count == calls                  # off = nothing fetched
+
+
+async def test_builtin_values_survive_restart(hass, feeds, freezer):
+    freezer.move_to(NOW)
+    mock_restore_cache(hass, [State("time.leave_jfk_arrive_by", "20:00:00"),
+                              State("switch.leave_jfk_active", "off")])
+    await setup_entry(hass, data=BUILTIN_DATA)
+    assert state(hass, "time.leave_jfk_arrive_by").state == "20:00:00"
+    assert state(hass, "switch.leave_jfk_active").state == "off"
+    assert state(hass, "sensor.leave_jfk_status").state == "idle"
+
+
+async def test_helper_entry_has_no_builtin_entities(hass, helpers, feeds, freezer):
+    freezer.move_to(NOW)
+    await setup_entry(hass)
+    assert state(hass, "time.leave_jfk_arrive_by") is None
+    assert state(hass, "switch.leave_jfk_active") is None
+
+
+async def test_old_minute_tweaks_still_apply(hass, helpers, feeds, freezer):
+    freezer.move_to(NOW)
+    await setup_entry(hass, options={"minutes_1": 10})
+    assert leave_at(hass) == at(19, 40)
+
+
+async def configure(hass, flow_id, data):
+    return await hass.config_entries.options.async_configure(flow_id, data)
+
+
+async def test_configure_edits_steps_in_place(hass, helpers, feeds, freezer):
+    freezer.move_to(NOW)
+    entry = await setup_entry(hass, options={"minutes_1": 9})
+    r = await hass.config_entries.options.async_init(entry.entry_id)
+    assert r["type"] is FlowResultType.MENU and r["step_id"] == "steps"
+    assert "1. Walk 9 min" in r["description_placeholders"]["legs"]
+
+    # Change step 1 (walk 9 -> 10): the form opens pre-filled.
+    r = await configure(hass, r["flow_id"], {"next_step_id": "edit_step"})
+    r = await configure(hass, r["flow_id"], {"step": "0", "action": "edit"})
+    assert r["step_id"] == "add_walk"
+    r = await configure(hass, r["flow_id"], {"minutes": 10, "label": "walk"})
+    # Insert a 2-min walk after the ride, then move it to the end, then delete it.
+    r = await configure(hass, r["flow_id"], {"next_step_id": "edit_step"})
+    r = await configure(hass, r["flow_id"], {"step": "1", "action": "insert_after"})
+    assert r["type"] is FlowResultType.MENU and r["step_id"] == "insert"
+    r = await configure(hass, r["flow_id"], {"next_step_id": "add_walk"})
+    r = await configure(hass, r["flow_id"], {"minutes": 2, "label": "exit"})
+    assert "3. Walk 2 min" in r["description_placeholders"]["legs"]
+    r = await configure(hass, r["flow_id"], {"next_step_id": "edit_step"})
+    r = await configure(hass, r["flow_id"], {"step": "2", "action": "move_down"})
+    assert "4. Walk 2 min" in r["description_placeholders"]["legs"]
+    r = await configure(hass, r["flow_id"], {"next_step_id": "edit_step"})
+    r = await configure(hass, r["flow_id"], {"step": "3", "action": "delete"})
+    # Change the ride: same stations, the form opens with them filled in.
+    r = await configure(hass, r["flow_id"], {"next_step_id": "edit_step"})
+    r = await configure(hass, r["flow_id"], {"step": "1", "action": "edit"})
+    assert r["step_id"] == "add_ride"
+    r = await configure(hass, r["flow_id"], {"from": "A41", "to": "H03", "lines": ["A"]})
+    r = await configure(hass, r["flow_id"], {"next_step_id": "save"})
+    assert r["type"] is FlowResultType.CREATE_ENTRY
+    await hass.async_block_till_done()
+
+    assert entry.options["legs"] == [{"walk": 10}] + ROUTE_DATA["legs"][1:]
+    assert "minutes_1" not in entry.options
+    assert leave_at(hass) == at(19, 40)               # same 19:50 train, 10-min walk
+
+
+async def test_configure_switch_to_builtin(hass, helpers, feeds, freezer):
     freezer.move_to(NOW)
     entry = await setup_entry(hass)
     r = await hass.config_entries.options.async_init(entry.entry_id)
-    assert set(k.schema if hasattr(k, "schema") else k for k in r["data_schema"].schema) >= \
-        {"minutes_1", "minutes_3", "buffer_min"}
-    r = await hass.config_entries.options.async_configure(r["flow_id"], {
-        "arrive_by_entity": "input_datetime.arrive_by", "active_entity": "input_boolean.board_on",
-        "buffer_min": 15, "minutes_1": 10, "minutes_3": 20})
+    r = await configure(hass, r["flow_id"], {"next_step_id": "settings"})
+    r = await configure(hass, r["flow_id"], {"buffer_min": 15})   # helpers cleared
+    r = await configure(hass, r["flow_id"], {"next_step_id": "save"})
     assert r["type"] is FlowResultType.CREATE_ENTRY
     await hass.async_block_till_done()
-    # 10-min walk: same a3 train (19:50) -> leave 19:40
-    assert datetime.fromisoformat(state(hass, "sensor.leave_jfk_time").state) == at(19, 40)
-    assert "walk 10 ->" in state(hass, "sensor.leave_jfk_status").attributes["leg_chain"]
+    # Built-in time box starts at the helper's time (21:00).
+    assert state(hass, "time.leave_jfk_arrive_by").state == "21:00:00"
+    assert state(hass, "switch.leave_jfk_active").state == "on"
+    assert leave_at(hass) == at(19, 44)
 
 
-async def test_reconfigure_rebuilds_steps(hass, helpers, feeds, freezer):
+async def test_configure_type_route(hass, helpers, feeds, freezer):
     freezer.move_to(NOW)
-    entry = await setup_entry(hass, options={"minutes_1": 9})
-    r = await entry.start_reconfigure_flow(hass)
-    r = await hass.config_entries.flow.async_configure(r["flow_id"], {
-        "name": "JFK", "arrive_by_entity": "input_datetime.arrive_by",
-        "active_entity": "input_boolean.board_on", "buffer_min": 10})
-    assert "1. Walk 9 min" in r["description_placeholders"]["legs"]
-    r = await hass.config_entries.flow.async_configure(r["flow_id"], {"next_step_id": "remove_last"})
-    r = await hass.config_entries.flow.async_configure(r["flow_id"], {"next_step_id": "add_fixed"})
-    r = await hass.config_entries.flow.async_configure(r["flow_id"], {"label": "AirTrain", "minutes": 15})
-    r = await hass.config_entries.flow.async_configure(r["flow_id"], {"next_step_id": "finish"})
-    assert r["type"] is FlowResultType.ABORT and r["reason"] == "reconfigure_successful"
+    entry = await setup_entry(hass)
+    r = await hass.config_entries.options.async_init(entry.entry_id)
+    r = await configure(hass, r["flow_id"], {"next_step_id": "type_route"})
+    # Pre-filled with the current route as text.
+    pre = r["data_schema"].schema
+    key = next(k for k in pre if k == "route")
+    assert key.description["suggested_value"] == \
+        "walk 6; A Jay St-MetroTech > Howard Beach-JFK Airport; AirTrain 20"
+    r = await configure(hass, r["flow_id"], {
+        "route": "walk 6; A Jay St-MetroTech > Howard Beach-JFK Airport; AirTrain 30"})
+    r = await configure(hass, r["flow_id"], {"next_step_id": "save"})
     await hass.async_block_till_done()
-    assert entry.data["buffer_min"] == 10 and entry.data["legs"][0] == {"walk": 9}
-    assert entry.data["legs"][2] == {"fixed": 15, "label": "AirTrain"}
-    assert "minutes_1" not in entry.options
+    assert entry.options["legs"][2] == {"fixed": 30, "label": "AirTrain"}
 
 
 async def test_old_style_entry_fails_cleanly(hass, helpers):

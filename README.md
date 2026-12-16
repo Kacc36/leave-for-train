@@ -48,12 +48,14 @@ See **[docs/home-assistant.md](docs/home-assistant.md)**. Short version:
 
 1. Copy `custom_components/leave_for_train` into your HA `config/custom_components/`
    (or add this repo as a custom repository in HACS / Marketplace), restart.
-2. Create a **Date and/or time** helper for your arrive-by time (and optionally
-   a **Toggle** to switch the route on and off).
-3. Settings → Devices & services → Add integration → **Leave for Train**, then
-   build your route step by step: pick lines and stations from lists.
+2. Settings → Devices & services → Add integration → **Leave for Train**: name,
+   arrive-by time, buffer. Then add the steps (pick stations from a searchable
+   list; the line is worked out for you), or type the whole route on one line:
+   `walk 6; A Jay St-MetroTech > Howard Beach-JFK Airport; AirTrain 20`.
+3. Edit any step later under **Configure**.
 
-Each route gets a device `Leave <name>` with sensors for leave time, countdown,
+Each route gets a device `Leave <name>` with its own **Arrive by** time and
+**Active** switch (no helpers needed), sensors for leave time, countdown,
 arrival, next option, status, feed age, plus *stale* and *late risk* flags.
 
 ## Command line
