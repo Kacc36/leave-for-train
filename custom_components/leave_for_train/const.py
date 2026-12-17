@@ -14,12 +14,13 @@ CONF_LEGS = "legs"
 CONF_BUSTIME_KEY = "bustime_api_key"     # MTA Bus Time API key (only for bus rides)
 
 STATUS_OK = "ok"
+STATUS_ESTIMATE = "estimate"      # target is past the live data: leave time estimated
 STATUS_LATE_RISK = "late_risk"
 STATUS_NO_CHAIN = "no_chain"
 STATUS_NO_DATA = "no_data"
 STATUS_NO_TIME = "no_arrive_by"   # arrive-by helper missing / unknown
 STATUS_IDLE = "idle"              # on/off switch is off: nothing fetched
-STATUSES = [STATUS_OK, STATUS_LATE_RISK, STATUS_NO_CHAIN, STATUS_NO_DATA,
+STATUSES = [STATUS_OK, STATUS_ESTIMATE, STATUS_LATE_RISK, STATUS_NO_CHAIN, STATUS_NO_DATA,
             STATUS_NO_TIME, STATUS_IDLE]
 
 

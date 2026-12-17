@@ -35,6 +35,11 @@ from zoneinfo import ZoneInfo
 TZ = ZoneInfo("America/New_York")
 
 STALE_AFTER_S = 120          # a feed older than this is "stale"
+# Live data only covers trains/buses already running. When every live option
+# gets you there more than this early, the real answer is past the live
+# horizon: show an estimate (the current trip length, counted back from the
+# target) until live data reaches the target.
+ESTIMATE_GAP_MIN = 15
 HTTP_TIMEOUT_S = 20
 ARRIVE_BY_ROLLOVER_H = 6     # "HH:MM" more than 6 h in the past means tomorrow
 
@@ -273,7 +278,7 @@ class Plan:
     now: datetime
     arrive_by: datetime
     deadline: datetime
-    status: str                       # OK | LATE_RISK | NO_CHAIN | NO_DATA
+    status: str                       # OK | ESTIMATE | LATE_RISK | NO_CHAIN | NO_DATA
     chosen: Optional[Candidate] = None
     next_option: Optional[Candidate] = None
     countdown_min: Optional[int] = None
@@ -281,6 +286,7 @@ class Plan:
     stale: bool = False
     errors: List[str] = field(default_factory=list)
     candidates: List[Candidate] = field(default_factory=list)
+    live_from: Optional[datetime] = None   # ESTIMATE: about when live data should take over
 
 
 # --------------------------------------------------------------------------
@@ -535,8 +541,27 @@ def plan(route: Route, snapshots: Dict[str, Optional[FeedSnapshot]], now: dateti
         return p
     later = [c for c in viable if c.leave > p.chosen.leave]
     p.next_option = later[0] if later else None
+    if p.status == "OK" and len(good) == len(viable):
+        _maybe_estimate(p, now)
     p.countdown_min = math.floor((p.chosen.leave - now).total_seconds() / 60)
     return p
+
+
+def _maybe_estimate(p: Plan, now: datetime) -> None:
+    """Every live option is on time, so later ones may exist that aren't in the
+    feeds yet. If even the latest arrives well before the target, show the
+    latest live trip moved later to arrive at the target (an estimate)."""
+    c = p.chosen
+    gap = p.deadline - c.arrive
+    if gap <= timedelta(minutes=ESTIMATE_GAP_MIN):
+        return
+    shift = timedelta(minutes=math.floor(gap.total_seconds() / 60))
+    legs = tuple(LegResult(l.kind, l.label, l.start + shift, l.end + shift, l.board_name,
+                           l.alight_name, "", l.minutes) for l in c.legs)
+    est = Candidate(c.leave + shift, c.arrive + shift, legs, True)
+    # Live data now reaches c.leave; it should reach est.leave that much earlier.
+    p.live_from = est.leave - (c.leave - now)
+    p.chosen, p.next_option, p.status = est, None, "ESTIMATE"
 
 
 def feed_name(url: str) -> str:
@@ -584,6 +609,11 @@ def format_plan(p: Plan) -> str:
         lines.append("NO CHAIN: no live connection found for this route.")
         return "\n".join(lines)
     c = p.chosen
+    if p.status == "ESTIMATE":
+        lines.append(f"LEAVE ~{hm(c.leave)}  in {p.countdown_min} min  arrive ~{hm(c.arrive)}  "
+                     f"ESTIMATE (live data reaches it ~{hm(p.live_from)})")
+        lines.append(leg_chain(c))
+        return "\n".join(lines)
     lines.append(f"LEAVE {hm(c.leave)}  in {p.countdown_min} min  arrive {hm(c.arrive)}  "
                  f"{'OK' if p.status == 'OK' else 'LATE RISK'}")
     lines.append(leg_chain(c))
@@ -610,6 +640,8 @@ def plan_to_dict(p: Plan) -> dict:
         "route": p.route_name, "status": p.status, "now": p.now.isoformat(),
         "arrive_by": p.arrive_by.isoformat(), "deadline": p.deadline.isoformat(),
         "countdown_min": p.countdown_min, "stale": p.stale, "feed_age_s": p.feed_age_s,
+        "estimate": p.status == "ESTIMATE",
+        "live_from": p.live_from.isoformat() if p.live_from else None,
         "errors": p.errors, "chosen": candidate_to_dict(p.chosen),
         "next_option": candidate_to_dict(p.next_option),
     }

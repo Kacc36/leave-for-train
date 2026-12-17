@@ -117,8 +117,12 @@ environment: `MTA_BUSTIME_KEY=... python leave.py --route ...` (it is never prin
 ## Behaviour details
 
 - **Stale**: any feed older than 120 s, or unreadable.
-- **Buses**: predictions exist only for buses already on the road, so a bus
-  leg can't be planned further ahead than about one trip of the line.
+- **Far-off targets (estimate)**: live data only covers trains and buses
+  already running (about an hour for the subway, one trip of the line for a
+  bus). When every live option would get you there more than 15 minutes early,
+  status is `estimate`: the leave time is the current trip length counted back
+  from your target, and `live_from` says about when live data takes over.
+  It may be off by up to one train/bus gap until then.
 - **Countdown** is rounded down: it never shows more time than you have.
 - **Arrive-by `HH:MM`** means today; if that's more than 6 h ago, tomorrow (so
   01:30 works late at night). In HA, a date+time helper is used exactly.

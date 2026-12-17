@@ -178,7 +178,7 @@ def test_single_ride_route_and_express_variant():
     route = tc.Route("One", (tc.Ride(("6",), "Z01", "Z02"),), buffer_min=0)
     url = tc.FEED_FOR_ROUTE_ID["6"]
     f = feed_bytes([("6X", "x", [simple("Z01N", at(19, 10)), simple("Z02N", at(19, 20))])])
-    p = tc.plan(route, {url: tc.parse_feed_bytes(f, url)}, NOW, at(20, 0))
+    p = tc.plan(route, {url: tc.parse_feed_bytes(f, url)}, NOW, at(19, 30))
     assert p.status == "OK" and p.chosen.leave == at(19, 10)
     assert route.feeds == (url,)
 
@@ -205,3 +205,32 @@ def test_plan_to_dict_is_json():
     d = tc.plan_to_dict(run())
     json.dumps(d)
     assert d["chosen"]["legs"][1]["label"] == "A" and d["status"] == "OK"
+
+
+# --- estimate: target past the live horizon ---------------------------------
+
+def test_far_target_is_an_estimate():
+    # Latest live chain: leave 19:57, done 20:58 (61 min).
+    # Arrive by 23:00, buffer 20 -> target 22:40: 102 min past the live data.
+    p = run(by="23:00")
+    assert p.status == "ESTIMATE"
+    assert p.chosen.arrive == at(22, 40) and p.chosen.leave == at(21, 39)
+    assert p.chosen.arrive - p.chosen.leave == at(20, 58) - at(19, 57)   # same trip length
+    assert p.next_option is None and all(l.trip_id == "" for l in p.chosen.legs)
+    assert p.live_from == at(20, 42)    # live data reaches 57 min ahead now
+    assert p.countdown_min == 159
+    out = tc.format_plan(p)
+    assert "LEAVE ~21:39" in out and "ESTIMATE" in out
+    d = tc.plan_to_dict(p)
+    assert d["estimate"] and d["live_from"] == p.live_from.isoformat()
+
+
+def test_near_target_stays_live():
+    p = run()          # 21:00: a live option is late, so the horizon covers the target
+    assert p.status == "OK" and p.live_from is None
+
+
+def test_small_gap_stays_live():
+    # Latest live arrival within ESTIMATE_GAP_MIN of the target: show the live one.
+    p = run(by="21:25")   # target 21:05; latest live L arrival + bus 20 = 21:04... within 15
+    assert p.status in ("OK", "LATE_RISK") and p.live_from is None

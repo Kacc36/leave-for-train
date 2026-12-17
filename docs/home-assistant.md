@@ -82,6 +82,15 @@ same bus's live time at your stop and at your stop to get off).
 - **Unknown key or line:** status *no data* with the MTA's message in the
   `errors` attribute (e.g. *API key is not authorized*).
 
+## Far-off arrive-by times: estimates
+
+Live data only covers trains and buses already running. When your arrive-by
+time is further out than that (every live option would get you there more than
+15 minutes early), the status is **`estimate`**: the leave time is the current
+trip length counted back from your target. The `live_from` attribute says about
+when live data will reach your time; from then on it's live again, on its own.
+An estimate can be off by up to one train or bus gap.
+
 ## Entities (route named JFK)
 
 | Entity | State |
@@ -90,7 +99,7 @@ same bus's live time at your stop and at your stop to get off).
 | `sensor.leave_jfk_countdown` | minutes until then (rounded down) |
 | `sensor.leave_jfk_arrival` | arrival at the end of the route |
 | `sensor.leave_jfk_next_option` | the next leave time after that |
-| `sensor.leave_jfk_status` | `ok`, `late_risk`, `no_chain`, `no_data`, `no_arrive_by`, `idle` |
+| `sensor.leave_jfk_status` | `ok`, `estimate`, `late_risk`, `no_chain`, `no_data`, `no_arrive_by`, `idle` |
 | `sensor.leave_jfk_feed_age` | age of the oldest feed used, seconds (diagnostic) |
 | `binary_sensor.leave_jfk_stale` | on when data isn't live |
 | `binary_sensor.leave_jfk_late_risk` | on when no option makes the target |
@@ -100,7 +109,7 @@ same bus's live time at your stop and at your stop to get off).
 Attributes on `time`, `next_option` and `status` include `leg_chain` (one line
 per trip), `legs` (each step with start/end times), `first_train`,
 `first_train_from`, `first_train_departs`, `arrive`, `on_time`; `status` also has
-`arrive_by`, `target`, `feed_age_s` and `errors`.
+`arrive_by`, `target`, `feed_age_s`, `errors`, `estimate` and `live_from`.
 
 ## How often it updates
 

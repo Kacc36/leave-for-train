@@ -241,3 +241,16 @@ async def test_stop_list_failure_keeps_the_route(hass, aioclient_mock):
     assert r["type"] is FlowResultType.FORM and r["step_id"] == "bus_line"
     problem = r["description_placeholders"]["problem"]
     assert "boom" in problem and KEY not in problem
+
+
+async def test_far_target_shows_estimate(hass, bus_api, freezer):
+    freezer.move_to(NOW)
+    await setup_entry(hass, {**DATA, "arrive_by_time": "23:30:00"})
+    # Latest live bus: leave 19:32, off 20:07 (35 min). Target 23:20 -> leave ~22:45.
+    s = hass.states.get("sensor.leave_airport_status")
+    assert s.state == "estimate"
+    assert s.attributes["estimate"] is True
+    assert datetime.fromisoformat(s.attributes["live_from"]) == at(22, 45) - timedelta(minutes=32)
+    assert datetime.fromisoformat(hass.states.get("sensor.leave_airport_time").state) == at(22, 45)
+    assert hass.states.get("sensor.leave_airport_countdown").state == "225"
+    assert hass.states.get("binary_sensor.leave_airport_late_risk").state == "off"

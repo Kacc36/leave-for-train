@@ -57,6 +57,8 @@ def _status_attrs(d: RouteData) -> dict[str, Any]:
         "feed_age_s": p.feed_age_s,
         "stale": p.stale,
         "errors": p.errors,
+        "estimate": p.status == "ESTIMATE",
+        "live_from": p.live_from.isoformat() if p.live_from else None,
         **_option_attrs(p.chosen),
     }
 
